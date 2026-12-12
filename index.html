@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pflanzen">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Pflanzen (Test)</title>
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--text:#1d2b1f;--muted:#5d6b5f;--green:#2f6b3c}
+@media(prefers-color-scheme:dark){:root{--bg:#121812;--card:#1c251d;--text:#e8efe6;--muted:#a3b1a4;--green:#4f9a60}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 -apple-system,system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px 40px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:28px;margin:0 0 16px}
+section{background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px}
+button,.btn{display:inline-block;background:var(--green);color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;text-decoration:none;cursor:pointer;margin:4px 8px 4px 0}
+button.plain{background:transparent;color:var(--muted);padding:8px 0;text-decoration:underline}
+input[type=text]{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--muted);background:var(--bg);color:var(--text);margin:8px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+figure{margin:0}
+figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--bg);display:block}
+figcaption{font-size:13px;color:var(--muted)}
+#status{color:var(--muted);min-height:1.5em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Meine Pflanzen <small>(Test)</small></h1>
+<p id="status" role="status"></p>
+
+<section id="stepKey" hidden>
+  <p><b>Schritt 1:</b> Füge hier den „App key“ aus Dropbox ein. Er wird nur auf diesem Gerät gespeichert.</p>
+  <input type="text" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App key">
+  <button id="saveKey">Weiter</button>
+</section>
+
+<section id="stepLogin" hidden>
+  <p><b>Schritt 2:</b> Öffne Dropbox, erlaube den Zugriff und kopiere den angezeigten Code.</p>
+  <a class="btn" id="authLink" target="_blank" rel="noopener">Dropbox öffnen</a>
+  <p><b>Schritt 3:</b> Füge den Code hier ein.</p>
+  <input type="text" id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code aus Dropbox">
+  <button id="saveCode">Anmelden</button><br>
+  <button class="plain" id="changeKey">App key ändern</button>
+</section>
+
+<div id="app" hidden>
+  <section>
+    <label class="btn">Foto hinzufügen<input type="file" id="file" accept="image/*" multiple hidden></label>
+    <button id="reload">Aktualisieren</button>
+  </section>
+  <section><div id="grid"></div></section>
+  <button class="plain" id="logout">Auf diesem Gerät abmelden</button>
+</div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem("pf_"+k)}catch{return null}},
+  set:(k,v)=>localStorage.setItem("pf_"+k,v),del:k=>{try{localStorage.removeItem("pf_"+k)}catch{}}};
+let access=null,expires=0;
+const say=t=>{$("status").textContent=t};
+const b64=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+// Dropbox erwartet im Header nur ASCII
+const headerJson=o=>JSON.stringify(o).replace(/[\u007f-￿]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
+
+async function token(params){
+  const r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:new URLSearchParams({...params,client_id:store.get("key")})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error_description||j.error||("Fehler "+r.status));e.invalid=j.error==="invalid_grant";throw e}
+  access=j.access_token;expires=Date.now()+(j.expires_in-60)*1000;
+  if(j.refresh_token)store.set("refresh",j.refresh_token);
+}
+async function auth(){
+  if(!access||Date.now()>expires){
+    try{await token({grant_type:"refresh_token",refresh_token:store.get("refresh")})}
+    catch(e){if(e.invalid){store.del("refresh");await show()}throw e}
+  }
+  return "Bearer "+access;
+}
+async function api(url,headers,body){
+  const r=await fetch(url,{method:"POST",headers:{Authorization:await auth(),...headers},body});
+  if(!r.ok)throw new Error("Dropbox meldet: "+(await r.text()).slice(0,200));
+  return r;
+}
+const rpc=async(path,data)=>(await api("https://api.dropboxapi.com/2/"+path,{"Content-Type":"application/json"},JSON.stringify(data))).json();
+
+async function list(){
+  say("Lade Fotos …");
+  let j=await rpc("files/list_folder",{path:""}),all=j.entries;
+  while(j.has_more){j=await rpc("files/list_folder/continue",{cursor:j.cursor});all=all.concat(j.entries)}
+  const photos=all.filter(e=>e[".tag"]==="file"&&/\.(jpe?g|png|gif|webp)$/i.test(e.name))
+    .sort((a,b)=>b.server_modified.localeCompare(a.server_modified)).slice(0,24);
+  $("grid").replaceChildren();
+  for(const p of photos){
+    const f=document.createElement("figure"),img=document.createElement("img"),c=document.createElement("figcaption");
+    img.alt=p.name;c.textContent=new Date(p.server_modified).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
+    f.append(img,c);$("grid").append(f);
+    api("https://content.dropboxapi.com/2/files/get_thumbnail_v2",{"Dropbox-API-Arg":headerJson({resource:{".tag":"path",path:p.path_lower},format:"jpeg",size:"w640h480"})})
+      .then(r=>r.blob()).then(b=>{img.src=URL.createObjectURL(b)}).catch(()=>{c.textContent+=" (keine Vorschau)"});
+  }
+  say(photos.length?"":"Noch keine Fotos. Füge das erste hinzu.");
+}
+async function upload(files){
+  let n=0;
+  for(const f of files){
+    say(`Lade Foto ${++n} von ${files.length} hoch …`);
+    const ext=(f.name.split(".").pop()||"jpg").toLowerCase();
+    const name=new Date().toISOString().replace(/[:.]/g,"-")+"-"+n+"."+ext;
+    await api("https://content.dropboxapi.com/2/files/upload",{"Content-Type":"application/octet-stream","Dropbox-API-Arg":headerJson({path:"/"+name,mode:"add",autorename:true})},f);
+  }
+  await list();
+}
+async function prepareLogin(){
+  let v=store.get("verifier");
+  if(!v){v=b64(crypto.getRandomValues(new Uint8Array(48)));store.set("verifier",v)}
+  const challenge=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v))));
+  $("authLink").href="https://www.dropbox.com/oauth2/authorize?"+new URLSearchParams({client_id:store.get("key"),response_type:"code",token_access_type:"offline",code_challenge:challenge,code_challenge_method:"S256"});
+}
+async function show(){
+  const key=store.get("key"),logged=!!store.get("refresh");
+  $("stepKey").hidden=!!key;$("stepLogin").hidden=!key||logged;$("app").hidden=!logged;
+  if(key&&!logged)await prepareLogin();
+}
+const run=fn=>async e=>{try{await fn(e)}catch(err){say("Das hat nicht geklappt. "+err.message)}};
+$("saveKey").onclick=run(async()=>{const k=$("key").value.trim();if(!k)return say("Bitte den App key einfügen.");store.set("key",k);say("");await show()});
+$("changeKey").onclick=run(async()=>{store.del("key");store.del("verifier");await show()});
+$("saveCode").onclick=run(async()=>{
+  const code=$("code").value.trim();if(!code)return say("Bitte den Code einfügen.");
+  say("Melde an …");
+  await token({grant_type:"authorization_code",code,code_verifier:store.get("verifier")});
+  store.del("verifier");$("code").value="";await show();await list();
+});
+$("file").onchange=run(async e=>{const files=[...e.target.files];if(files.length)await upload(files);e.target.value=""});
+$("reload").onclick=run(list);
+$("logout").onclick=run(async()=>{store.del("refresh");access=null;$("grid").replaceChildren();say("Abgemeldet.");await show()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app").hidden)run(list)()});
+run(async()=>{await show();if(store.get("refresh"))await list()})();
+</script>
+</body>
+</html>
