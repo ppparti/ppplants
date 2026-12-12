@@ -432,7 +432,7 @@ async function uploadPhotos(dir,pending){
   for(const p of pending){
     if(!p.file){
       const file=p.date+"_"+b64(crypto.getRandomValues(new Uint8Array(6)))+".jpg";
-      await content("files/upload",{path:"/plants/"+dir+"/"+file,mode:"add",autorename:false,mute:true},p.blob);
+      await content("files/upload",{path:"/plants/"+dir+"/"+file,mode:"add",autorename:false,mute:true},await withDate(p.blob,p.date,p.time));
       p.file=file;
     }
     done.push({id:p.file,file:p.file,date:p.date});
@@ -819,18 +819,32 @@ async function takenOn(f){
       const t=p+10,le=v.getUint16(t)===0x4949,u16=o=>v.getUint16(t+o,le),u32=o=>v.getUint32(t+o,le);
       const find=(dir,tag)=>{for(let i=0;i<u16(dir);i++){const e=dir+2+i*12;if(u16(e)===tag)return e}};
       const sub=find(u32(4),0x8769),e=sub&&find(u32(sub+8),0x9003);
-      if(e){const at=t+u32(e+8),text=String.fromCharCode(...new Uint8Array(v.buffer,at,10)).replaceAll(":","-");if(/^[12]\d{3}-\d\d-\d\d$/.test(text))return text}
+      if(e){const text=String.fromCharCode(...new Uint8Array(v.buffer,t+u32(e+8),19)),date=text.slice(0,10).replaceAll(":","-");if(/^[12]\d{3}-\d\d-\d\d$/.test(date))return {date,time:/ \d\d:\d\d:\d\d$/.test(text)?text.slice(11):"12:00:00"}}
       break;
     }
   }catch(e){}
-  return iso(f.lastModified||Date.now());
+  const at=new Date(f.lastModified||Date.now());
+  return {date:iso(at),time:at.toTimeString().slice(0,8)};
 }
-// JPEG with at most 2400 px on the long side, already turned the right way up
+// write the capture date into the copy (the only metadata it gets, no location)
+async function withDate(jpeg,date,time){
+  const text=date.replaceAll("-",":")+" "+time+"\0",v=new DataView(new ArrayBuffer(106));
+  const put=(at,s)=>[...s].forEach((c,i)=>v.setUint8(at+i,c.charCodeAt(0)));
+  v.setUint16(0,0xFFE1);v.setUint16(2,104);put(4,"Exif\0\0");
+  const t=10,u16=(o,x)=>v.setUint16(t+o,x),u32=(o,x)=>v.setUint32(t+o,x);
+  const entry=(o,tag,type,n,value)=>{u16(o,tag);u16(o+2,type);u32(o+4,n);u32(o+8,value)};
+  put(t,"MM");u16(2,42);u32(4,8);
+  u16(8,1);entry(10,0x8769,4,1,26);
+  u16(26,2);entry(28,0x9003,2,20,56);entry(40,0x9004,2,20,76);
+  put(t+56,text);put(t+76,text);
+  return new Blob([jpeg.slice(0,2),v.buffer,jpeg.slice(2)],{type:"image/jpeg"});
+}
+// JPEG with at most 1200 px on the long side, already turned the right way up
 async function shrink(f){
   const url=URL.createObjectURL(f),img=new Image();
   try{
     img.src=url;await img.decode();
-    const scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");
+    const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");
     canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
     const c=canvas.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);
     return await new Promise((done,fail)=>canvas.toBlob(b=>b?done(b):fail(new Error("no image")),"image/jpeg",.9));
@@ -842,9 +856,9 @@ function take(files){
   taking=taking.then(async()=>{
     for(const f of images){
       try{
-        const [blob,date]=await Promise.all([shrink(f),takenOn(f)]);
+        const [blob,{date,time}]=await Promise.all([shrink(f),takenOn(f)]);
         if(!editing())return;
-        pending.push({blob,date,url:URL.createObjectURL(blob)});photoList();
+        pending.push({blob,date,time,url:URL.createObjectURL(blob)});photoList();
       }catch(e){toast("One photo has a format this browser can't read. Please choose a JPEG or PNG.")}
     }
   });
