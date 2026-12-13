@@ -32,9 +32,9 @@ em{background:#fff;color:#171717}
 @media(hover:hover){@container (min-width:150px){li:hover span{display:block}}}
 img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#EAEAEA}
 @media(hover:hover){.add:hover{background:#333333;border-color:#333333}}
-.add{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#171717;color:#fff;transition:background-color .15s,color .15s;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.add{position:fixed;z-index:3;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#171717;color:#fff;transition:background-color .15s,color .15s;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 li[hidden]{display:none!important}
-.bar{position:fixed;z-index:1;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:4px}
+.bar{position:fixed;z-index:3;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:4px}
 .group{display:flex;height:44px;border:1px solid #171717;background:#fff}
 .view,.filter{height:42px;border:0;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .view{width:42px;padding:0;border-right:1px solid #171717}
@@ -212,8 +212,8 @@ html.locked{overflow:hidden}
 /* Familie: gleichwertige Pflanzen, eine steht in der Übersicht */
 i.fam{position:absolute;right:4px;bottom:4px;font-size:12px;font-style:normal;line-height:20px;white-space:nowrap;pointer-events:none}
 i.fam svg{vertical-align:-1px;margin-right:5px}
-ul.list i.fam{position:static;flex:none;line-height:1.4}
-ul.list i.fam b{display:inline-block;padding:2px 5px;background:#171717;color:#fff;font-size:11px;line-height:1.4}
+ul.list i.fam{display:none}
+ul:not(.list) em.x{display:none}
 ul:not(.list) li:has(i.fam) span{max-width:calc(100% - 56px)}
 main li span b{position:relative;z-index:1}
 .d-chips{display:flex;flex-wrap:wrap;gap:4px}
@@ -470,13 +470,14 @@ const newFamily=()=>"f"+Date.now().toString(36)+b64(crypto.getRandomValues(new U
 function arrange(){
   const fams=new Map();
   for(const p of plants){
-    p.member=false;p.count=1;p.famUpdated=p.updated;
+    p.member=false;p.count=1;p.famUpdated=p.updated;p.extra=[];
     if(p.family)fams.set(p.family,[...(fams.get(p.family)||[]),p]);
   }
   for(const fam of fams.values()){
     fam.sort(byNo);
     const main=fam.find(p=>p.main)||fam[0],newest=fam.map(p=>p.updated).sort().pop();
     for(const p of fam){p.member=p!==main;p.count=fam.length;p.famUpdated=newest}
+    main.extra=fam.filter(p=>p!==main&&p.label).map(p=>p.label);
   }
 }
 // Daten einer Pflanze ändern, ohne ihre Fotos anzufassen
@@ -585,6 +586,8 @@ function paintTile(li){
   const p=li.plant,img=li.firstChild||document.createElement("img"),span=document.createElement("span"),b=document.createElement("b");
   img.alt="";span.setAttribute("aria-hidden","true");b.textContent=p.genus+" "+p.species;span.append(b);
   if(p.label){const em=document.createElement("em");em.textContent=p.label;span.append(em)}
+  // Listenansicht: auch die Labels der übrigen Pflanzen der Familie
+  for(const t of p.extra||[]){const em=document.createElement("em");em.className="x";em.textContent=t;span.append(em)}
   li.replaceChildren(img,span);li.setAttribute("aria-label",fullName(p));
   // Zweig-Symbol mit der Zahl der Pflanzen in dieser Familie
   if(p.count>1){
