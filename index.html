@@ -209,6 +209,29 @@ html.locked{overflow:hidden}
 .login .plain{margin-top:16px;border:0;background:none;color:#171717;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .toast{position:fixed;z-index:9;left:8px;right:8px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;padding:12px 16px;border:1px solid #171717;background:#fff;color:#171717;font-size:14px;line-height:1.5}
 .empty-note{padding:96px 16px;text-align:center;font-size:14px;color:#171717}
+/* Familie: gleichwertige Pflanzen, eine steht in der Übersicht */
+i.fam{position:absolute;right:4px;bottom:4px;font-size:12px;font-style:normal;line-height:20px;white-space:nowrap;pointer-events:none}
+i.fam svg{vertical-align:-1px;margin-right:5px}
+ul.list i.fam{position:static;flex:none;line-height:1.4}
+ul.list i.fam b{display:inline-block;padding:2px 5px;background:#171717;color:#fff;font-size:11px;line-height:1.4}
+ul:not(.list) li:has(i.fam) span{max-width:calc(100% - 56px)}
+main li span b{position:relative;z-index:1}
+.d-chips{display:flex;flex-wrap:wrap;gap:4px}
+.d-chips[hidden]{display:none}
+.d-chip{height:28px;padding:0 10px;border:1px solid #171717;background:#fff;color:#171717;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.d-chip[aria-pressed="true"]{background:#171717;color:#fff}
+@media(hover:hover){.d-chip:not([aria-pressed="true"]):hover{background:#f1f1f1}}
+.d-origin{display:flex;margin-bottom:4px}
+.d-ob{flex:1;min-width:0;height:44px;padding:0 10px;border:1px solid #171717;background:#fff;color:#171717;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.d-ob+.d-ob{border-left:0}
+.d-ob[aria-pressed="true"]{background:#171717;color:#fff}
+@media(hover:hover){.d-ob:not([aria-pressed="true"]):hover{background:#f1f1f1}}
+.d-btn.d-propagate{margin:0 0 16px}
+.detail.creating .d-link,.detail.creating .d-propagate{display:none}
+.d-edit input:disabled{border-color:#EAEAEA;opacity:.4}
+.d-link{flex:none;align-self:center;margin:12px 0 0;padding:8px 12px;border:0;background:none;color:#171717;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.d-link[hidden]{display:none}
+.d-link:focus-visible{outline:3px solid #EAEAEA;background:#f1f1f1}
 .d-delete{flex:none;align-self:center;margin:12px 0 16px;padding:8px 12px;border:0;background:none;color:#c4161c;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .d-delete:focus-visible{outline:3px solid #EAEAEA;background:#f1f1f1}
 .detail.creating .d-delete{display:none}
@@ -243,8 +266,9 @@ html.locked{overflow:hidden}
 <div class="d-info">
 <h1 id="d-title"></h1>
 <div class="d-label"></div>
+<div class="d-chips" hidden></div>
 <dl class="d-facts">
-<div><dt>Bought</dt><dd class="d-bought"></dd></div>
+<div><dt class="d-origin-label">Bought</dt><dd class="d-bought"></dd></div>
 </dl>
 <h2>Photos</h2>
 <div class="d-more"></div>
@@ -256,13 +280,21 @@ html.locked{overflow:hidden}
 <label class="d-field"><span>Genus</span><select id="f-genus"></select><input id="f-newgenus" aria-label="New genus" placeholder="New genus" autocomplete="off" hidden></label>
 <label class="d-field"><span>Species</span><input id="f-species" autocomplete="off" autocapitalize="off"></label>
 <label class="d-field"><span>Label <small>optional</small></span><input id="f-label" autocomplete="off"></label>
-<fieldset class="d-field"><legend>Bought <small>optional</small></legend><div class="d-date">
+<fieldset class="d-field"><legend>Origin <small>optional</small></legend>
+<div class="d-origin">
+<button class="d-ob" type="button" value="bought" aria-pressed="true">Bought</button>
+<button class="d-ob" type="button" value="propagated" aria-pressed="false">Propagated</button>
+</div>
+<div class="d-date">
 <select id="f-year" aria-label="Year"><option value="">Year</option></select>
 <select id="f-month" aria-label="Month"><option value="">Month</option></select>
 <select id="f-day" aria-label="Day"><option value="">Day</option></select>
 </div></fieldset>
 <h2>Photos</h2>
 <ul class="d-rows d-list d-editphotos"></ul>
+<button class="d-btn d-propagate" type="button">Add propagation</button>
+<button class="d-link d-main" type="button" hidden>Use as main plant</button>
+<button class="d-link d-unfam" type="button" hidden>Detach from family</button>
 <button class="d-delete" type="button">Delete plant</button>
 <div class="d-actions">
 <button class="d-btn d-cancel" type="button">Cancel</button>
@@ -417,12 +449,45 @@ async function listPlants(){
     try{
       const data=await (await content("files/download",{path:"rev:"+entry.rev})).json();
       const dir=entry.path_display.split("/").slice(-2)[0];
-      return {dir,rev:entry.rev,genus:data.genus||"",species:data.species||"",label:data.label||"",bought:data.bought||"",updated:data.updated||"",photos:data.photos||[]};
+      return {dir,rev:entry.rev,genus:data.genus||"",species:data.species||"",label:data.label||"",
+        origin:data.origin==="propagated"?"propagated":"bought",bought:data.bought||"",propagated:data.propagated||"",
+        family:data.family||"",no:+data.no||0,main:data.main!==false,
+        updated:data.updated||"",photos:data.photos||[]};
     }catch(e){return null}
   }));
   return result.filter(Boolean).map(p=>({...p,photos:p.photos.filter(f=>files.has(pathOf(p,f).toLowerCase()))}));
 }
-const infoBlob=p=>JSON.stringify({version:1,genus:p.genus,species:p.species,label:p.label,bought:p.bought,updated:p.updated,photos:p.photos},null,2);
+const infoBlob=p=>JSON.stringify({version:1,genus:p.genus,species:p.species,label:p.label,
+  origin:p.origin||"bought",bought:p.bought||"",propagated:p.propagated||"",
+  family:p.family||"",no:p.no||0,main:!!p.main,updated:p.updated,photos:p.photos},null,2);
+// Eine Familie: gleichwertige Pflanzen, eine davon steht in der Übersicht
+const byNo=(a,b)=>(+a.no||0)-(+b.no||0)||a.dir.localeCompare(b.dir);
+const familyOf=p=>p.family?plants.filter(x=>x.family===p.family).sort(byNo):[p];
+const chipName=(p,i)=>p.label||String(i+1).padStart(2,"0");
+const acquired=p=>(p.origin==="propagated"?p.propagated:p.bought)||"";
+const nextNo=f=>Math.max(0,...plants.filter(p=>p.family===f).map(p=>+p.no||0))+1;
+const newFamily=()=>"f"+Date.now().toString(36)+b64(crypto.getRandomValues(new Uint8Array(4)));
+function arrange(){
+  const fams=new Map();
+  for(const p of plants){
+    p.member=false;p.count=1;p.famUpdated=p.updated;
+    if(p.family)fams.set(p.family,[...(fams.get(p.family)||[]),p]);
+  }
+  for(const fam of fams.values()){
+    fam.sort(byNo);
+    const main=fam.find(p=>p.main)||fam[0],newest=fam.map(p=>p.updated).sort().pop();
+    for(const p of fam){p.member=p!==main;p.count=fam.length;p.famUpdated=newest}
+  }
+}
+// Daten einer Pflanze ändern, ohne ihre Fotos anzufassen
+async function patch(plant,changes){
+  const meta=await rpc("files/get_metadata",{path:"/plants/"+plant.dir+"/info.json"});
+  const latest=await (await content("files/download",{path:"rev:"+meta.rev})).json();
+  const next={...latest,...changes,dir:plant.dir};
+  await writeInfo(next,{".tag":"update",update:meta.rev});
+  plants=plants.map(p=>p.dir===plant.dir?next:p);
+  return next;
+}
 async function writeInfo(plant,mode){
   const r=await content("files/upload",{path:"/plants/"+plant.dir+"/info.json",mode,autorename:false,mute:true},new Blob([infoBlob(plant)]));
   plant.rev=(await r.json()).rev;
@@ -474,8 +539,8 @@ const closeMenus=()=>{show(filter,menu,false);show(sort,sortmenu,false)};
 // whole pixels keep the neighbouring icons sharp
 const fit=e=>{e.style.width="";e.style.width=Math.ceil(e.getBoundingClientRect().width)+"px"};
 const sorts={
-  updated:["Recently updated",(a,b)=>b.plant.updated.localeCompare(a.plant.updated)],
-  bought:["Recently bought",(a,b)=>b.plant.bought.localeCompare(a.plant.bought)],
+  updated:["Recently updated",(a,b)=>(b.plant.famUpdated||"").localeCompare(a.plant.famUpdated||"")],
+  bought:["Newest",(a,b)=>acquired(b.plant).localeCompare(acquired(a.plant))],
   name:["Name (A–Z)",(a,b)=>fullName(a.plant).localeCompare(fullName(b.plant),"en")]
 };
 let order=sorts[store.get("pp_order")]?store.get("pp_order"):"updated",genusFilter="";
@@ -490,11 +555,11 @@ for(const [key,[text]] of Object.entries(sorts)){
   sortmenu.append(b);
 }
 function renderFilter(){
-  const all=[...list.children],count={};
-  all.forEach(li=>count[li.plant.genus]=(count[li.plant.genus]||0)+1);
+  const all=[...list.children],shown=all.filter(li=>!li.plant.member),count={};
+  shown.forEach(li=>count[li.plant.genus]=(count[li.plant.genus]||0)+1);
   if(!count[genusFilter])genusFilter="";
-  const text=g=>{const n=document.createElement("small");n.textContent="("+(g?count[g]:all.length)+")";return [(g||"All plants")+" ",n]};
-  all.forEach(li=>li.hidden=genusFilter!==""&&li.plant.genus!==genusFilter);
+  const text=g=>{const n=document.createElement("small");n.textContent="("+(g?count[g]:shown.length)+")";return [(g||"All plants")+" ",n]};
+  all.forEach(li=>li.hidden=!!li.plant.member||(genusFilter!==""&&li.plant.genus!==genusFilter));
   filter.replaceChildren(...text(genusFilter));fit(filter);
   menu.replaceChildren(...["",...Object.keys(count).sort()].map(g=>{
     const b=document.createElement("button");b.type="button";b.value=g;b.append(...text(g));b.setAttribute("aria-pressed",g===genusFilter);
@@ -515,11 +580,18 @@ function loadTile(li){
   if(!cover){img.removeAttribute("src");delete img.dataset.want;return}
   if(img.dataset.want!=="thumb"+pathOf(li.plant,cover))showImage(img,pathOf(li.plant,cover),"thumb");
 }
+const branch='<svg width="9" height="9" viewBox="0 0 9 9" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 5h1v4h-1zM0 4h9v1h-9zM0 0h1v5h-1zM8 0h1v5h-1z"/></svg>';
 function paintTile(li){
   const p=li.plant,img=li.firstChild||document.createElement("img"),span=document.createElement("span"),b=document.createElement("b");
   img.alt="";span.setAttribute("aria-hidden","true");b.textContent=p.genus+" "+p.species;span.append(b);
   if(p.label){const em=document.createElement("em");em.textContent=p.label;span.append(em)}
   li.replaceChildren(img,span);li.setAttribute("aria-label",fullName(p));
+  // Zweig-Symbol mit der Zahl der Pflanzen in dieser Familie
+  if(p.count>1){
+    const i=document.createElement("i"),box=document.createElement("b");
+    i.className="fam";i.setAttribute("aria-hidden","true");box.innerHTML=branch;box.append(String(p.count));
+    i.append(box);li.append(i);li.setAttribute("aria-label",fullName(p)+", "+p.count+" plants");
+  }
   if(li.near)loadTile(li);
 }
 function makeTile(plant){
@@ -529,11 +601,12 @@ function makeTile(plant){
   paintTile(li);list.append(li);watcher.observe(li);return li;
 }
 function render(){
+  arrange();
   const tiles=new Map([...list.children].map(li=>[li.plant.dir,li]));
   for(const plant of plants){
     const li=tiles.get(plant.dir);
     if(!li)makeTile(plant);
-    else{tiles.delete(plant.dir);if(li.plant!==plant){li.plant=plant;paintTile(li)}}
+    else{tiles.delete(plant.dir);li.plant=plant;paintTile(li)}
   }
   tiles.forEach(li=>li.remove());
   sortBy(order);renderFilter();
@@ -560,7 +633,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 const el=q(".detail"),closeBtn=el.querySelector(".d-close"),track=el.querySelector(".d-track"),count=el.querySelector(".d-count");
 const scroller=el.querySelector(".d-scroll"),panel=el.querySelector(".d-panel"),photoArea=el.querySelector(".d-photo"),info=el.querySelector(".d-info");
 const rest=[q("main"),q(".bar"),q(".add")];
-let source=null,busy=false,saving=false,current=0,big=null,mark=()=>{},shown=[];
+let source=null,homeTile=null,busy=false,saving=false,current=0,big=null,mark=()=>{},shown=[];
+const tileFor=dir=>[...list.children].find(li=>li.plant.dir===dir);
 function formatDate(v){
   if(!v)return "Unknown";
   const [y,m,d]=v.split("-").map(Number);
@@ -571,8 +645,17 @@ const shortDate=v=>v?new Intl.DateTimeFormat("en-GB",{year:"numeric",month:"shor
 function fill(li){
   const p=li.plant,photos=newestFirst(p.photos);shown=photos;
   el.querySelector("#d-title").textContent=p.genus+" "+p.species;el.setAttribute("aria-label",fullName(p));
-  const label=el.querySelector(".d-label");label.textContent=p.label;label.hidden=!p.label;
-  el.querySelector(".d-bought").textContent=formatDate(p.bought);
+  const fam=familyOf(p),label=el.querySelector(".d-label"),chips=el.querySelector(".d-chips");
+  label.textContent=p.label;label.hidden=!p.label||fam.length>1;
+  chips.hidden=fam.length<2;
+  if(fam.length>1)chips.replaceChildren(...fam.map((t,i)=>{
+    const b=document.createElement("button");b.type="button";b.className="d-chip";b.textContent=chipName(t,i);
+    b.setAttribute("aria-pressed",t===p);b.onclick=()=>{if(t!==p)switchTo(t.dir)};
+    return b;
+  }));
+  const grown=p.origin==="propagated";
+  el.querySelector(".d-origin-label").textContent=grown?"Propagated":"Bought";
+  el.querySelector(".d-bought").textContent=formatDate(grown?p.propagated:p.bought);
   const shots=photos.map((photo,i)=>{
     const b=document.createElement("button"),frame=document.createElement("div"),img=document.createElement("img");
     b.type="button";b.className="d-shot";b.setAttribute("aria-label","Photo, "+formatDate(photo.date));
@@ -599,6 +682,13 @@ function fill(li){
   if(photos.length)mark(0);else{big=null;count.textContent=""}
 }
 function select(i){mark(i);track.scrollTo({left:i*track.clientWidth,behavior:"instant"})}
+// zwischen den Pflanzen einer Familie wechseln
+function switchTo(dir){
+  const li=tileFor(dir);
+  if(!li||busy||editing()||li===source)return;
+  source=li;fill(li);info.scrollTop=0;scroller.scrollTop=0;track.scrollLeft=0;
+  el.querySelector('.d-chip[aria-pressed="true"]')?.focus({preventScroll:true});
+}
 track.addEventListener("scroll",()=>{
   if(busy||!track.clientWidth)return;
   const i=Math.round(track.scrollLeft/track.clientWidth);
@@ -631,11 +721,17 @@ const option=(value,text)=>new Option(text,value);
 for(let y=new Date().getFullYear();y>=2000;y--)$("year").add(option(String(y),String(y)));
 ["January","February","March","April","May","June","July","August","September","October","November","December"].forEach((m,i)=>$("month").add(option(String(i+1).padStart(2,"0"),m)));
 for(let d=1;d<=31;d++)$("day").add(option(String(d).padStart(2,"0"),String(d)));
-let gone=new Set(),newDates=new Map(),pending=[],creating=false,before="";
+let gone=new Set(),newDates=new Map(),pending=[],creating=false,before="",origin="bought",propagateFrom=null;
+const originBtns=[...form.querySelectorAll(".d-ob")];
+const legend=form.querySelector("legend");
+function setOrigin(v){origin=v;originBtns.forEach(b=>b.setAttribute("aria-pressed",b.value===v))}
+originBtns.forEach(b=>b.onclick=()=>{setOrigin(b.value);check()});
+// Innerhalb einer Familie stehen Gattung und Art fest
+function lockName(on){$("genus").disabled=$("species").disabled=on}
 const editing=()=>info.classList.contains("editing");
 const genusValue=()=>($("genus").value==="+"?$("newgenus").value:$("genus").value).trim();
 const boughtValue=()=>{const y=$("year").value,m=$("month").value,d=$("day").value;return !y?"":!m?y:!d?y+"-"+m:y+"-"+m+"-"+d};
-const state=()=>JSON.stringify([genusValue(),$("species").value.trim(),$("label").value.trim(),boughtValue(),[...gone],[...newDates]]);
+const state=()=>JSON.stringify([genusValue(),$("species").value.trim(),$("label").value.trim(),origin,boughtValue(),[...gone],[...newDates]]);
 const kept=()=>pending.filter(p=>!p.off);
 const validDate=v=>v>="1990-01-01"&&v<=iso(Date.now());
 const datesOk=()=>kept().every(p=>validDate(p.date))&&[...newDates].every(([id,v])=>gone.has(id)||validDate(v));
@@ -700,11 +796,15 @@ function setFields(genus,species,label,bought){
   $("year").value=y;$("month").value=m;$("day").value=d;
 }
 function startEdit(){
-  const p=source.plant;
-  setFields(p.genus,p.species,p.label,p.bought);
+  const p=source.plant,fam=familyOf(p);
+  setOrigin(p.origin==="propagated"?"propagated":"bought");lockName(false);
+  setFields(p.genus,p.species,p.label,acquired(p));
   gone=new Set();newDates=new Map();pending=[];
   el.classList.add("editing");info.classList.add("editing");info.scrollTop=0;scroller.scrollTop=0;
-  form.querySelector(".d-actions").before(addMore,el.querySelector(".d-delete"));
+  propagateBtn.hidden=false;
+  mainBtn.hidden=fam.length<2||!p.member;
+  unfamBtn.hidden=fam.length<2;
+  form.querySelector(".d-actions").before(addMore,propagateBtn,mainBtn,unfamBtn,el.querySelector(".d-delete"));
   check();photoList();before=state();
 }
 function stopEdit(){
@@ -725,22 +825,33 @@ async function saveEdit(){
   const latest=await (await content("files/download",{path:"rev:"+meta.rev})).json();
   const removed=(latest.photos||[]).filter(f=>gone.has(f.id));
   const photos=(latest.photos||[]).filter(f=>!gone.has(f.id)).map(f=>newDates.has(f.id)?{...f,date:newDates.get(f.id)}:f);
-  const plant={dir:old.dir,genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),bought:boughtValue(),
+  const plant={dir:old.dir,genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),
+    origin,bought:origin==="bought"?boughtValue():"",propagated:origin==="propagated"?boughtValue():"",
+    family:latest.family||"",no:+latest.no||0,main:latest.main!==false,
     updated:new Date().toISOString(),photos:[...photos,...added.filter(a=>!photos.some(f=>f.id===a.id))]};
   await writeInfo(plant,{".tag":"update",update:meta.rev});
   plants=plants.map(p=>p.dir===plant.dir?plant:p);li.plant=plant;
+  // Gattung und Art gelten für die ganze Familie
+  if(plant.genus!==old.genus||plant.species!==old.species)
+    for(const sib of familyOf(plant))if(sib.dir!==plant.dir)await patch(sib,{genus:plant.genus,species:plant.species});
   await Promise.all(removed.map(f=>removeFile(pathOf(plant,f))));
   return li;
 }
 let draftFolder=null;
 async function saveNew(){
-  const plant={genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),bought:boughtValue(),updated:new Date().toISOString()};
+  const mother=propagateFrom,fresh=mother&&!mother.family;
+  const fam=mother?(mother.family||newFamily()):"";
+  const plant={genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),
+    origin,bought:origin==="bought"?boughtValue():"",propagated:origin==="propagated"?boughtValue():"",
+    family:fam,no:mother?(fresh?2:nextNo(fam)):0,main:!mother,updated:new Date().toISOString()};
   // reuse the folder if an earlier attempt failed halfway
   draftFolder||=await createFolder(plant.genus+" "+plant.species);
   plant.dir=draftFolder;
   plant.photos=await uploadPhotos(plant.dir,kept());
   await writeInfo(plant,"add");
-  draftFolder=null;plants.push(plant);
+  draftFolder=null;
+  if(fresh)await patch(mother,{family:fam,no:1,main:true});
+  plants.push(plant);
   return makeTile(plant);
 }
 form.onsubmit=async e=>{
@@ -756,9 +867,9 @@ form.onsubmit=async e=>{
   // show photos from this device right away instead of loading them again
   for(const p of kept())urls.set("thumb/plants/"+li.plant.dir+"/"+p.file,URL.createObjectURL(p.blob));
   for(const p of kept()){const k="thumb/plants/"+li.plant.dir+"/"+p.file;loading.set(k,Promise.resolve(urls.get(k)))}
-  if(creating){endNew();source=li}else stopEdit();
-  li.near=true;paintTile(li);sortBy(order);renderFilter();emptyNote("");
-  if(li.hidden){genusFilter="";renderFilter()}
+  if(creating){endNew();source=li;if(!li.plant.member)homeTile=li}else stopEdit();
+  li.near=true;render();emptyNote("");
+  if(li.hidden&&!li.plant.member){genusFilter="";renderFilter()}
   fill(li);info.scrollTop=0;scroller.scrollTop=0;track.scrollLeft=0;closeBtn.focus({preventScroll:true});
 };
 
@@ -782,7 +893,7 @@ el.querySelector(".d-discard").onclick=()=>{const then=afterDiscard;closeAsk();t
 // delete a whole plant, always after asking
 el.querySelector(".d-delete").onclick=()=>{
   if(saving)return;
-  openAsk(["Delete plant?",source.plant.genus+" "+source.plant.species+" and all its photos will be deleted. This can\u2019t be undone.","Keep plant","Delete plant"],deletePlant);
+  openAsk(["Delete plant?",plantLabel(source.plant)+" and all its photos will be deleted. This can\u2019t be undone.","Keep it","Delete plant"],deletePlant);
 };
 async function deletePlant(){
   if(busy||saving||!source)return;
@@ -794,20 +905,56 @@ async function deletePlant(){
       saving=false;form.inert=false;toast("Deleting didn't work. Please check your connection and try again.");return;
     }
   }
+  const fam=familyOf(plant),wasMember=plant.member;
   plants=plants.filter(p=>p.dir!==plant.dir);remember();
   try{
     const cache=await caches.open("ppplants-images");
     for(const photo of plant.photos)for(const kind of ["thumb","full"])await cache.delete(location.origin+"/__images/"+kind+encodeURI(pathOf(plant,photo)));
   }catch(e){}
+  // eine Pflanze aus einer Familie löschen: die Familie bleibt offen
+  if(wasMember&&fam.length>2){
+    stopEdit();saving=false;form.inert=false;
+    li.remove();render();source=tileFor(fam.find(p=>p.dir!==plant.dir&&!p.member).dir);
+    fill(source);info.scrollTop=0;scroller.scrollTop=0;track.scrollLeft=0;
+    return;
+  }
   if(!reducedMotion())try{await el.animate([{opacity:1},{opacity:0}],{duration:200}).finished}catch(e){}
   stopEdit();saving=false;form.inert=false;
-  el.hidden=true;reset();source=null;lock(false);
-  li.remove();renderFilter();emptyNote(plants.length?"":"No plants yet. Tap + to add your first one.");
+  el.hidden=true;reset();source=null;homeTile=null;lock(false);
+  li.remove();render();emptyNote(plants.length?"":"No plants yet. Tap + to add your first one.");
   if(history.state?.plant)history.back();
 }
 ask.addEventListener("click",e=>{if(e.target===ask)closeAsk()});
+const plantLabel=p=>{const fam=familyOf(p);return (p.label||fam.length<2)?fullName(p):fullName(p)+" "+chipName(p,fam.indexOf(p))};
+const propagateBtn=el.querySelector(".d-propagate"),mainBtn=el.querySelector(".d-main"),unfamBtn=el.querySelector(".d-unfam");
+propagateBtn.onclick=()=>{const p=source.plant;leaveEdit(()=>openPropagate(p))};
+// Diese Pflanze steht ab jetzt für die Familie in der Übersicht
+mainBtn.onclick=()=>familyWrite(async p=>{
+  const old=familyOf(p).find(x=>!x.member&&x!==p);
+  if(old)await patch(old,{main:false});
+  await patch(p,{main:true});
+});
+unfamBtn.onclick=()=>{
+  if(saving)return;
+  openAsk(["Detach from family?",plantLabel(source.plant)+" becomes a plant of its own and gets its own tile in the overview. No photos are deleted.","Keep in family","Detach"],
+    ()=>familyWrite(p=>patch(p,{family:"",no:0,main:true})));
+};
+// kleine Änderung an der Familie speichern und die Ansicht nachziehen
+async function familyWrite(job){
+  if(busy||saving||!source)return;
+  const dir=source.plant.dir;
+  saving=true;refreshSave();form.inert=true;toast("");
+  try{await job(source.plant)}
+  catch(e){saving=false;form.inert=false;refreshSave();toast("Saving didn't work. Please check your connection and try again.");return}
+  saving=false;form.inert=false;refreshSave();remember();stopEdit();render();
+  source=tileFor(dir);if(!source.plant.member)homeTile=source;
+  fill(source);info.scrollTop=0;scroller.scrollTop=0;track.scrollLeft=0;
+}
 el.querySelector(".d-editbtn").onclick=startEdit;
-el.querySelector(".d-cancel").onclick=()=>leaveEdit();
+el.querySelector(".d-cancel").onclick=()=>{
+  if(!propagateFrom)return leaveEdit();
+  leaveEdit(()=>{const dir=propagateFrom.dir;endNew();source=tileFor(dir);fill(source);startEdit()});
+};
 
 /* ---------- choosing photos ---------- */
 // capture date from the photo (EXIF), otherwise the date of the file
@@ -894,7 +1041,7 @@ function reset(){
 }
 const lock=on=>{document.documentElement.classList.toggle("locked",on);rest.forEach(n=>n.inert=on)};
 async function openDetail(li){
-  if(busy||source||creating)return;busy=true;source=li;li.near=true;loadTile(li);
+  if(busy||source||creating)return;busy=true;source=homeTile=li;li.near=true;loadTile(li);
   const tile=li.firstChild,from=tile.getBoundingClientRect();
   fill(li);
   document.documentElement.classList.add("locked");
@@ -913,20 +1060,23 @@ async function closeDetail(){
   stopEdit();
   // only the visible photo flies back
   [...track.children].forEach((slide,k)=>slide.hidden=k!==current);track.scrollLeft=0;
-  const to=source.firstChild.getBoundingClientRect(),scrolled=scroller.scrollTop;
+  const to=homeTile.firstChild.getBoundingClientRect(),scrolled=scroller.scrollTop;
   scroller.scrollTop=0;
   await morph(to,false,scrolled);
   el.hidden=true;reset();lock(false);
-  source.focus({preventScroll:true});source=null;busy=false;
+  homeTile.focus({preventScroll:true});source=homeTile=null;busy=false;
   sync();
 }
-function requestClose(){if(history.state?.plant)history.back();else creating?closeNew():closeDetail()}
+function requestClose(){
+  if(propagateFrom)return closeNew();
+  if(history.state?.plant)history.back();else creating?closeNew():closeDetail();
+}
 const plus=q(".add"),heading=form.querySelector(".d-head"),photosTitle=document.createElement("h3");
 photosTitle.textContent="Photos";
 function openNew(){
   if(busy||source||creating)return;
-  creating=true;pending=[];gone=new Set();newDates=new Map();draftFolder=null;
-  setFields("","","","");
+  creating=true;pending=[];gone=new Set();newDates=new Map();draftFolder=null;propagateFrom=null;
+  setOrigin("bought");lockName(false);setFields("","","","");
   heading.textContent="New plant";
   form.querySelector(".d-actions").before(photosTitle,rows,addMore);photoArea.append(dropZone);
   el.classList.add("creating");info.classList.add("editing");el.setAttribute("aria-label","New plant");
@@ -935,12 +1085,25 @@ function openNew(){
   try{history.pushState({plant:1},"")}catch(e){}
   if(!reducedMotion())el.animate([{opacity:0},{opacity:1}],{duration:200});
 }
+// aus einer Pflanze eine weitere ziehen: gleiche Gattung und Art, heutiges Datum
+function openPropagate(plant){
+  propagateFrom=plant;creating=true;pending=[];gone=new Set();newDates=new Map();draftFolder=null;
+  setOrigin("propagated");lockName(true);
+  setFields(plant.genus,plant.species,"",iso(Date.now()));
+  heading.textContent="New propagation";el.setAttribute("aria-label","New propagation");
+  form.querySelector(".d-actions").before(photosTitle,rows,addMore);photoArea.append(dropZone);
+  el.classList.add("creating");info.classList.add("editing");info.scrollTop=0;scroller.scrollTop=0;
+  photoList();check();before=state();
+}
 function endNew(){
-  stopEdit();creating=false;
+  stopEdit();creating=false;propagateFrom=null;lockName(false);setOrigin("bought");
   stash.append(dropZone,rows,addMore);photosTitle.remove();
   heading.textContent="Edit plant";preview.removeAttribute("src");el.classList.remove("creating","empty");
 }
-function closeNew(){endNew();el.hidden=true;lock(false);plus.focus({preventScroll:true});sync()}
+function closeNew(){
+  if(propagateFrom){const dir=propagateFrom.dir;endNew();source=tileFor(dir);fill(source);info.scrollTop=0;scroller.scrollTop=0;track.scrollLeft=0;return}
+  endNew();el.hidden=true;lock(false);plus.focus({preventScroll:true});sync();
+}
 plus.onclick=openNew;
 closeBtn.onclick=()=>{if(saving)return;editing()?leaveEdit():requestClose()};
 // a click on the dark border closes
@@ -952,6 +1115,7 @@ addEventListener("popstate",()=>{
     if(!saving)leaveEdit(()=>history.back());
     return;
   }
+  if(propagateFrom){try{history.pushState({plant:1},"")}catch(e){}closeNew();return}
   creating?closeNew():closeDetail();
 });
 addEventListener("keydown",e=>{if(e.key==="Escape"&&(source||creating)){if(!ask.hidden)closeAsk();else closeBtn.onclick()}});
