@@ -30,7 +30,7 @@ em{display:inline-block;line-height:1.3;vertical-align:baseline}
 b{background:#171717;color:#fff}
 em{background:#fff;color:#171717}
 @media(hover:hover){@container (min-width:150px){li:hover span{display:block}}}
-img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#EAEAEA}
+img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#EAEAEA;border:0;outline:0}
 @media(hover:hover){.add:hover{background:#333333;border-color:#333333}}
 .add{position:fixed;z-index:3;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#171717;color:#fff;transition:background-color .15s,color .15s;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 li[hidden]{display:none!important}
@@ -85,8 +85,9 @@ ul.list{max-width:900px}
 .d-track::-webkit-scrollbar{display:none}
 .d-slide[hidden]{display:none}
 .d-slide{flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
-.d-photo img{width:100%;height:100%;cursor:inherit;background:none;user-select:none;-webkit-user-drag:none}
-@media(max-width:899px){.d-track{cursor:grab}.d-track.dragging{cursor:grabbing}}
+.d-slide{background:#EAEAEA}
+.d-photo img{width:100%;height:100%;cursor:inherit;background:none;user-select:none;-webkit-user-drag:none;transform-origin:center;will-change:transform}
+.d-track{cursor:grab}.d-track.dragging{cursor:grabbing}
 .d-track.dragging{scroll-snap-type:none}
 .d-count{position:absolute;left:4px;bottom:4px;padding:4px 6px;background:#171717;color:#fff;font-size:12px;line-height:1.3;pointer-events:none}
 .d-info{background:#fff;display:flex;flex-direction:column;padding:24px 16px 0;font-size:14px;line-height:1.5}
@@ -126,7 +127,7 @@ ul.list{max-width:900px}
 .d-edit select:disabled{border-color:#EAEAEA;color:#171717;opacity:.4}
 .d-edit [hidden]{display:none}
 #f-newgenus{margin-top:4px}
-.d-date{display:grid;grid-template-columns:1.1fr 1.2fr .9fr;gap:2px}
+.d-date{display:grid;grid-template-columns:1.1fr 1.2fr .9fr;gap:4px}
 .d-edit h2{margin-top:8px}
 .d-btn:disabled{opacity:.4;cursor:default}
 @media(max-width:899px){.detail.editing .d-photo{display:none}.d-scroll .d-edit .d-head{margin-top:0}}
@@ -184,7 +185,6 @@ ul.list{max-width:900px}
   .d-photo{flex:none;width:var(--w);height:calc(var(--w) * 4 / 3)}
   .d-info{width:400px;height:calc(var(--w) * 4 / 3);overflow:auto;padding:32px 24px 0}
   .d-actions{padding-bottom:24px}
-  .d-track{overflow-x:hidden}
   .d-count{display:none}
   .d-info h1{padding-right:44px}
   .d-more{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -236,6 +236,26 @@ main li span b{position:relative;z-index:1}
 .d-delete:focus-visible{outline:3px solid #EAEAEA;background:#f1f1f1}
 .detail.creating .d-delete{display:none}
 .login b{display:inline;padding:0;background:none;color:inherit;font-weight:700}
+
+/* swiping through the photos: large tiles and detail view */
+.gal{position:absolute;inset:0;display:none}
+ul.big .gal{display:block}
+.g-track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:pointer}
+.g-track::-webkit-scrollbar{display:none}
+.g-track.dragging{scroll-snap-type:none;cursor:pointer}
+.g-slide{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#EAEAEA}
+.g-slide img{width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+
+/* Edit and Add photo side by side */
+.d-info>.d-actions{flex-direction:row;gap:4px}
+.d-info>.d-actions .d-btn{flex:1;min-width:0;padding:0 12px}
+/* adding photos to a plant: only the new photos and the buttons */
+.d-info.adding .d-editform>:not(.d-head):not(.d-editphotos):not(.d-more-add):not(.d-actions){display:none}
+
+.d-edit textarea{display:block;width:100%;min-width:0;min-height:104px;padding:10px;border:1px solid #171717;border-radius:0;background:#fff;color:#171717;font:inherit;font-size:14px;line-height:1.5;resize:vertical;-webkit-appearance:none;appearance:none;color-scheme:light}
+.d-edit textarea:focus{outline:3px solid #EAEAEA;outline-offset:0;background-color:#f1f1f1}
+.d-edit textarea:disabled{border-color:#EAEAEA;opacity:.4}
+.d-note-row[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -269,18 +289,20 @@ main li span b{position:relative;z-index:1}
 <div class="d-chips" hidden></div>
 <dl class="d-facts">
 <div><dt class="d-origin-label">Bought</dt><dd class="d-bought"></dd></div>
+<div class="d-note-row" hidden><dt>Note</dt><dd class="d-note"></dd></div>
 </dl>
 <h2>Photos</h2>
 <div class="d-more"></div>
 <div class="d-actions">
 <button class="d-btn d-editbtn" type="button">Edit</button>
+<button class="d-btn d-addphoto" type="button">Add photo</button>
 </div>
 <form class="d-edit d-editform" novalidate>
 <h2 class="d-head">Edit plant</h2>
 <label class="d-field"><span>Genus</span><select id="f-genus"></select><input id="f-newgenus" aria-label="New genus" placeholder="New genus" autocomplete="off" hidden></label>
 <label class="d-field"><span>Species</span><input id="f-species" autocomplete="off" autocapitalize="off"></label>
-<label class="d-field"><span>Label <small>optional</small></span><input id="f-label" autocomplete="off"></label>
-<fieldset class="d-field"><legend>Origin <small>optional</small></legend>
+<label class="d-field"><span>Label</span><input id="f-label" autocomplete="off"></label>
+<fieldset class="d-field"><legend>Origin</legend>
 <div class="d-origin">
 <button class="d-ob" type="button" value="bought" aria-pressed="true">Bought</button>
 <button class="d-ob" type="button" value="propagated" aria-pressed="false">Propagated</button>
@@ -290,6 +312,7 @@ main li span b{position:relative;z-index:1}
 <select id="f-month" aria-label="Month"><option value="">Month</option></select>
 <select id="f-day" aria-label="Day"><option value="">Day</option></select>
 </div></fieldset>
+<label class="d-field"><span>Note</span><textarea id="f-note" rows="4"></textarea></label>
 <h2>Photos</h2>
 <ul class="d-rows d-list d-editphotos"></ul>
 <button class="d-btn d-propagate" type="button">Add propagation</button>
@@ -305,7 +328,7 @@ main li span b{position:relative;z-index:1}
 <input class="d-file" type="file" accept="image/*" multiple hidden>
 <button class="d-drop" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 0h2v7h7v2H9v7H7V9H0V7h7z"/></svg>Choose photos<small>or drag them here</small></button>
 <ul class="d-rows d-list"></ul>
-<button class="d-btn d-more-add" type="button">Add photos</button>
+<button class="d-btn d-more-add" type="button">Add photo</button>
 </div>
 </div>
 </div>
@@ -395,6 +418,7 @@ const content=(path,arg,body)=>api("https://content.dropboxapi.com/2/"+path,
 const removeFile=path=>rpc("files/delete_v2",{path}).catch(()=>{});
 
 /* ---------- images, cached on the device ---------- */
+const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const urls=new Map(),loading=new Map(),waiting=[];
 let active=0;
 const slot=()=>new Promise(done=>{const go=()=>{active++;done()};active<4?go():waiting.push(go)});
@@ -422,7 +446,7 @@ function image(path,kind){
 function showImage(img,path,kind){
   img.dataset.want=kind+path;
   const ready=urls.get(kind+path)||urls.get("thumb"+path);
-  if(ready)img.src=ready;else img.removeAttribute("src");
+  if(ready)img.src=ready;else img.src=BLANK;
   image(path,kind).then(u=>{if(img.dataset.want===kind+path&&img.getAttribute("src")!==u)img.src=u}).catch(()=>{});
 }
 
@@ -449,7 +473,7 @@ async function listPlants(){
     try{
       const data=await (await content("files/download",{path:"rev:"+entry.rev})).json();
       const dir=entry.path_display.split("/").slice(-2)[0];
-      return {dir,rev:entry.rev,genus:data.genus||"",species:data.species||"",label:data.label||"",
+      return {dir,rev:entry.rev,genus:data.genus||"",species:data.species||"",label:data.label||"",note:data.note||"",
         origin:data.origin==="propagated"?"propagated":"bought",bought:data.bought||"",propagated:data.propagated||"",
         family:data.family||"",no:+data.no||0,main:data.main!==false,
         updated:data.updated||"",photos:data.photos||[]};
@@ -457,7 +481,7 @@ async function listPlants(){
   }));
   return result.filter(Boolean).map(p=>({...p,photos:p.photos.filter(f=>files.has(pathOf(p,f).toLowerCase()))}));
 }
-const infoBlob=p=>JSON.stringify({version:1,genus:p.genus,species:p.species,label:p.label,
+const infoBlob=p=>JSON.stringify({version:1,genus:p.genus,species:p.species,label:p.label,note:p.note||"",
   origin:p.origin||"bought",bought:p.bought||"",propagated:p.propagated||"",
   family:p.family||"",no:p.no||0,main:!!p.main,updated:p.updated,photos:p.photos},null,2);
 // Eine Familie: gleichwertige Pflanzen, eine davon steht in der Übersicht
@@ -524,6 +548,7 @@ function setView(v){
   list.className=v==="small"?"":v;
   views.forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===v));
   if(scrolled&&top)top.scrollIntoView();
+  if(v==="big")[...list.children].forEach(li=>{if(li.near)tileGallery(li)});
   store.set("pp_view",v);
 }
 views.forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -546,7 +571,15 @@ const sorts={
 };
 let order=sorts[store.get("pp_order")]?store.get("pp_order"):"updated",genusFilter="";
 function sortBy(key){
-  order=key;list.append(...[...list.children].sort(sorts[key][1]));
+  order=key;
+  const sorted=[...list.children].sort(sorts[key][1]);
+  // nur umsortieren, wenn sich etwas ändert; sonst springt die Seite (Fokus auf einer verschobenen Kachel)
+  if(sorted.some((li,i)=>li!==list.children[i])){
+    const y=scrollY,f=document.activeElement,keep=list.contains(f);
+    list.append(...sorted);
+    if(keep)f.focus({preventScroll:true});
+    scrollTo(0,y);
+  }
   [...sortmenu.children].forEach(b=>b.setAttribute("aria-pressed",b.value===key));
   sort.textContent=sorts[key][0];fit(sort);
 }
@@ -578,17 +611,73 @@ const watcher=new IntersectionObserver(found=>found.forEach(f=>{
 }),{rootMargin:"600px"});
 function loadTile(li){
   const img=li.firstChild,cover=newestFirst(li.plant.photos)[0];
-  if(!cover){img.removeAttribute("src");delete img.dataset.want;return}
+  if(!cover){img.src=BLANK;delete img.dataset.want;return}
   if(img.dataset.want!=="thumb"+pathOf(li.plant,cover))showImage(img,pathOf(li.plant,cover),"thumb");
+  if(list.classList.contains("big"))tileGallery(li);
+}
+/* ---------- swiping: shared by the big tiles and the detail view ---------- */
+let lastDrag=0;
+const indexOf=tr=>tr.clientWidth?Math.max(0,Math.min(tr.children.length-1,Math.round(tr.scrollLeft/tr.clientWidth))):0;
+// drag with the mouse (touch swipes by itself)
+function mouseSwipe(tr){
+  let drag=null,settle=0;
+  tr.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="mouse"||e.button!==0||tr.children.length<2||busy)return;
+    e.preventDefault();clearTimeout(settle);
+    drag={x:e.clientX,left:tr.scrollLeft,index:indexOf(tr),moved:false};
+    tr.classList.add("dragging");tr.setPointerCapture(e.pointerId);
+  });
+  tr.addEventListener("pointermove",e=>{
+    if(!drag)return;
+    if(Math.abs(e.clientX-drag.x)>5)drag.moved=true;
+    tr.scrollLeft=drag.left-(e.clientX-drag.x);
+  });
+  const drop=e=>{
+    if(!drag)return;
+    const moved=e.clientX-drag.x,step=Math.abs(moved)>Math.min(60,tr.clientWidth*.15)?-Math.sign(moved):0;
+    if(drag.moved)lastDrag=performance.now();
+    const i=Math.max(0,Math.min(tr.children.length-1,drag.index+step));
+    drag=null;tr.scrollTo({left:i*tr.clientWidth,behavior:"smooth"});
+    settle=setTimeout(()=>tr.classList.remove("dragging"),500);
+  };
+  tr.addEventListener("pointerup",drop);tr.addEventListener("pointercancel",drop);
+}
+// every photo of a plant as a swipeable strip inside its tile (large view only)
+function tileGallery(li){
+  const p=li.plant,photos=newestFirst(p.photos),key=photos.map(f=>pathOf(p,f)).join("|");
+  if(li.gkey===key){if(li.gal)tileLoad(li);return}
+  li.gal?.remove();li.gal=null;li.gkey=key;
+  if(photos.length<2)return;
+  const gal=document.createElement("div"),tr=document.createElement("div");
+  gal.className="gal";tr.className="g-track";gal.append(tr);
+  tr.append(...photos.map(()=>{const s=document.createElement("div"),i=document.createElement("img");s.className="g-slide";i.alt="";i.src=BLANK;i.draggable=false;s.append(i);return s}));
+  const update=()=>{li.gi=indexOf(tr);tileLoad(li)};
+  tr.addEventListener("scroll",update,{passive:true});
+  li.gal=gal;li.gtrack=tr;li.gupdate=update;
+  li.firstChild.after(gal);
+  tr.scrollLeft=(li.gi||0)*tr.clientWidth;update();
+  mouseSwipe(tr);
+}
+function tileLoad(li){
+  const p=li.plant,photos=newestFirst(p.photos),tr=li.gtrack;
+  if(!tr)return;
+  const i=li.gi||0;
+  for(const k of [i,i-1,i+1]){
+    const img=tr.children[k]?.firstChild,photo=photos[k];
+    if(img&&photo&&img.dataset.want!=="thumb"+pathOf(p,photo))showImage(img,pathOf(p,photo),"thumb");
+  }
 }
 const branch='<svg width="9" height="9" viewBox="0 0 9 9" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 5h1v4h-1zM0 4h9v1h-9zM0 0h1v5h-1zM8 0h1v5h-1z"/></svg>';
 function paintTile(li){
   const p=li.plant,img=li.firstChild||document.createElement("img"),span=document.createElement("span"),b=document.createElement("b");
+  if(!img.getAttribute("src"))img.src=BLANK;
   img.alt="";span.setAttribute("aria-hidden","true");b.textContent=p.genus+" "+p.species;span.append(b);
   if(p.label){const em=document.createElement("em");em.textContent=p.label;span.append(em)}
   // Listenansicht: auch die Labels der übrigen Pflanzen der Familie
   for(const t of p.extra||[]){const em=document.createElement("em");em.className="x";em.textContent=t;span.append(em)}
-  li.replaceChildren(img,span);li.setAttribute("aria-label",fullName(p));
+  li.querySelectorAll(":scope>span,:scope>i").forEach(n=>n.remove());
+  if(!img.parentNode)li.prepend(img);
+  li.append(span);li.setAttribute("aria-label",fullName(p));
   // Zweig-Symbol mit der Zahl der Pflanzen in dieser Familie
   if(p.count>1){
     const i=document.createElement("i"),box=document.createElement("b");
@@ -599,7 +688,7 @@ function paintTile(li){
 }
 function makeTile(plant){
   const li=document.createElement("li");li.plant=plant;li.tabIndex=0;li.setAttribute("role","button");
-  li.onclick=()=>openDetail(li);
+  li.onclick=()=>{if(performance.now()-lastDrag<300)return;openDetail(li)};
   li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(li)}};
   paintTile(li);list.append(li);watcher.observe(li);return li;
 }
@@ -659,6 +748,7 @@ function fill(li){
   const grown=p.origin==="propagated";
   el.querySelector(".d-origin-label").textContent=grown?"Propagated":"Bought";
   el.querySelector(".d-bought").textContent=formatDate(grown?p.propagated:p.bought);
+  const noteRow=el.querySelector(".d-note-row");el.querySelector(".d-note").textContent=p.note||"";noteRow.hidden=!p.note;
   const shots=photos.map((photo,i)=>{
     const b=document.createElement("button"),frame=document.createElement("div"),img=document.createElement("img");
     b.type="button";b.className="d-shot";b.setAttribute("aria-label","Photo, "+formatDate(photo.date));
@@ -670,7 +760,7 @@ function fill(li){
   const slides=photos.map((photo,i)=>{
     const slide=document.createElement("div"),img=document.createElement("img");
     slide.className="d-slide";img.alt=fullName(p)+", "+formatDate(photo.date);img.draggable=false;slide.append(img);
-    const ready=urls.get("thumb"+pathOf(p,photo));if(ready)img.src=ready;
+    img.src=urls.get("thumb"+pathOf(p,photo))||BLANK;
     return slide;
   });
   mark=i=>{
@@ -678,9 +768,11 @@ function fill(li){
     // sharp version for the visible photo and its neighbours
     for(const k of [i,i-1,i+1])if(photos[k])showImage(slides[k].firstChild,pathOf(p,photos[k]),"full");
     shots.forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
-    count.textContent=photos.length?(i+1)+" / "+photos.length+" · "+shortDate(photos[i].date):"";
+    // the counter only makes sense with more than one photo
+    count.textContent=!photos.length?"":photos.length>1?(i+1)+" / "+photos.length+" · "+shortDate(photos[i].date):shortDate(photos[i].date);
+    resetZoom();
   };
-  track.replaceChildren(...slides);
+  track.replaceChildren(...slides);resetZoom();
   el.querySelector(".d-more").replaceChildren(...shots);
   if(photos.length)mark(0);else{big=null;count.textContent=""}
 }
@@ -697,24 +789,70 @@ track.addEventListener("scroll",()=>{
   const i=Math.round(track.scrollLeft/track.clientWidth);
   if(i!==current&&i>=0&&i<track.children.length)mark(i);
 },{passive:true});
-// drag with the mouse in the narrow layout (touch swipes by itself)
-let drag=null,settle=0;
-track.addEventListener("pointerdown",e=>{
-  if(e.pointerType!=="mouse"||e.button!==0||busy||track.children.length<2||isDesktop())return;
-  e.preventDefault();clearTimeout(settle);
-  drag={x:e.clientX,left:track.scrollLeft,index:current};
-  track.classList.add("dragging");track.setPointerCapture(e.pointerId);
-});
-track.addEventListener("pointermove",e=>{if(drag)track.scrollLeft=drag.left-(e.clientX-drag.x)});
-function drop(e){
-  if(!drag)return;
-  const moved=e.clientX-drag.x,step=Math.abs(moved)>Math.min(60,track.clientWidth*.15)?-Math.sign(moved):0;
-  const i=Math.max(0,Math.min(track.children.length-1,drag.index+step));
-  drag=null;track.scrollTo({left:i*track.clientWidth,behavior:"smooth"});
-  settle=setTimeout(()=>track.classList.remove("dragging"),500);
-}
-track.addEventListener("pointerup",drop);track.addEventListener("pointercancel",drop);
+mouseSwipe(track);
 addEventListener("resize",()=>{if(source)track.scrollLeft=current*track.clientWidth});
+
+/* ---------- pinch to zoom (touch) ---------- */
+let zoom={s:1,x:0,y:0},pinch=null,pan=null,lastTap=0;
+const zoomImg=()=>big;
+function applyZoom(animate){
+  const img=zoomImg();if(!img)return;
+  img.style.transition=animate?"transform .2s":"none";
+  img.style.transform=zoom.s===1?"":"translate("+zoom.x+"px,"+zoom.y+"px) scale("+zoom.s+")";
+  const on=zoom.s>1;
+  track.style.overflowX=on?"hidden":"";track.style.touchAction=on?"none":"";
+}
+function resetZoom(){
+  if(zoom.s===1&&!pinch&&!pan)return;
+  zoom={s:1,x:0,y:0};pinch=pan=null;
+  track.querySelectorAll("img").forEach(i=>{i.style.transform="";i.style.transition=""});
+  track.style.overflowX="";track.style.touchAction="";
+}
+function clampZoom(){
+  const r=track.getBoundingClientRect(),mx=(zoom.s-1)*r.width/2,my=(zoom.s-1)*r.height/2;
+  zoom.x=Math.max(-mx,Math.min(mx,zoom.x));zoom.y=Math.max(-my,Math.min(my,zoom.y));
+}
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+const mid=t=>({x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
+track.addEventListener("touchstart",e=>{
+  if(busy||editing())return;
+  if(e.touches.length===2){
+    const c=mid(e.touches),r=track.getBoundingClientRect();
+    pinch={d:dist(e.touches),s:zoom.s,x:zoom.x,y:zoom.y,c,cx:r.left+r.width/2,cy:r.top+r.height/2};pan=null;
+    track.style.touchAction="none";
+  }else if(e.touches.length===1){
+    const t=e.touches[0],now=Date.now();
+    if(zoom.s>1)pan={x:t.clientX,y:t.clientY,zx:zoom.x,zy:zoom.y};
+    if(now-lastTap<300){
+      // double tap: zoom in on the spot, or back out
+      const r=track.getBoundingClientRect();
+      if(zoom.s>1)zoom={s:1,x:0,y:0};
+      else{const s=2.5;zoom={s,x:(r.left+r.width/2-t.clientX)*(s-1),y:(r.top+r.height/2-t.clientY)*(s-1)};clampZoom()}
+      applyZoom(true);pan=null;lastTap=0;
+    }else lastTap=now;
+  }
+},{passive:true});
+track.addEventListener("touchmove",e=>{
+  if(pinch&&e.touches.length===2){
+    e.preventDefault();
+    const s=Math.max(1,Math.min(4,pinch.s*dist(e.touches)/pinch.d)),c=mid(e.touches),k=s/pinch.s;
+    // keep the point between the fingers where it is
+    zoom={s,x:c.x-pinch.cx-(pinch.c.x-pinch.cx-pinch.x)*k,y:c.y-pinch.cy-(pinch.c.y-pinch.cy-pinch.y)*k};
+    clampZoom();applyZoom(false);
+  }else if(pan&&zoom.s>1&&e.touches.length===1){
+    e.preventDefault();const t=e.touches[0];
+    zoom.x=pan.zx+t.clientX-pan.x;zoom.y=pan.zy+t.clientY-pan.y;clampZoom();applyZoom(false);
+  }
+},{passive:false});
+const endTouch=e=>{
+  if(pinch&&e.touches.length<2){
+    pinch=null;
+    if(zoom.s<1.05){zoom={s:1,x:0,y:0};applyZoom(true)}
+    else if(e.touches.length===1)pan={x:e.touches[0].clientX,y:e.touches[0].clientY,zx:zoom.x,zy:zoom.y};
+  }
+  if(!e.touches.length)pan=null;
+};
+track.addEventListener("touchend",endTouch);track.addEventListener("touchcancel",endTouch);
 
 /* ---------- edit and new plant ---------- */
 const form=el.querySelector(".d-editform"),$=id=>form.querySelector("#f-"+id),grid=el.querySelector(".d-editphotos"),save=el.querySelector(".d-save");
@@ -724,7 +862,8 @@ const option=(value,text)=>new Option(text,value);
 for(let y=new Date().getFullYear();y>=2000;y--)$("year").add(option(String(y),String(y)));
 ["January","February","March","April","May","June","July","August","September","October","November","December"].forEach((m,i)=>$("month").add(option(String(i+1).padStart(2,"0"),m)));
 for(let d=1;d<=31;d++)$("day").add(option(String(d).padStart(2,"0"),String(d)));
-let gone=new Set(),newDates=new Map(),pending=[],creating=false,before="",origin="bought",propagateFrom=null;
+let gone=new Set(),newDates=new Map(),pending=[],creating=false,before="",origin="bought",propagateFrom=null,addFlow=false;
+const addingPhotos=()=>info.classList.contains("adding");
 const originBtns=[...form.querySelectorAll(".d-ob")];
 const legend=form.querySelector("legend");
 function setOrigin(v){origin=v;originBtns.forEach(b=>b.setAttribute("aria-pressed",b.value===v))}
@@ -734,12 +873,12 @@ function lockName(on){$("genus").disabled=$("species").disabled=on}
 const editing=()=>info.classList.contains("editing");
 const genusValue=()=>($("genus").value==="+"?$("newgenus").value:$("genus").value).trim();
 const boughtValue=()=>{const y=$("year").value,m=$("month").value,d=$("day").value;return !y?"":!m?y:!d?y+"-"+m:y+"-"+m+"-"+d};
-const state=()=>JSON.stringify([genusValue(),$("species").value.trim(),$("label").value.trim(),origin,boughtValue(),[...gone],[...newDates]]);
+const state=()=>JSON.stringify([genusValue(),$("species").value.trim(),$("label").value.trim(),$("note").value.trim(),origin,boughtValue(),[...gone],[...newDates]]);
 const kept=()=>pending.filter(p=>!p.off);
 const validDate=v=>v>="1990-01-01"&&v<=iso(Date.now());
 const datesOk=()=>kept().every(p=>validDate(p.date))&&[...newDates].every(([id,v])=>gone.has(id)||validDate(v));
 function refreshSave(){
-  save.disabled=saving||!genusValue()||!$("species").value.trim()||!datesOk()||(creating&&!kept().length);
+  save.disabled=saving||!genusValue()||!$("species").value.trim()||!datesOk()||((creating||addingPhotos())&&!kept().length);
   save.textContent=saving?"Saving…":gone.size?"Save · delete "+gone.size+(gone.size>1?" photos":" photo"):"Save";
 }
 function check(){
@@ -783,7 +922,7 @@ function photoList(){
     if(cover)preview.src=cover.url;else preview.removeAttribute("src");
   }else{
     addMore.hidden=false;
-    grid.replaceChildren(...old.map((photo,i)=>photoRow({date:newDates.get(photo.id)??photo.date,name:"photo "+(i+1),off:gone.has(photo.id),removable,
+    grid.replaceChildren(...(addingPhotos()?[]:old).map((photo,i)=>photoRow({date:newDates.get(photo.id)??photo.date,name:"photo "+(i+1),off:gone.has(photo.id),removable,
       picture:img=>showImage(img,pathOf(source.plant,photo),"thumb"),
       setDate:v=>v===photo.date?newDates.delete(photo.id):newDates.set(photo.id,v),
       toggle:()=>{gone.has(photo.id)?gone.delete(photo.id):gone.add(photo.id);photoList()},show:()=>select(i)})),...added);
@@ -791,9 +930,9 @@ function photoList(){
   refreshSave();
 }
 const genera=()=>[...new Set(plants.map(p=>p.genus))].sort();
-function setFields(genus,species,label,bought){
+function setFields(genus,species,label,bought,note=""){
   $("genus").replaceChildren(...(genus?[]:[option("","Choose genus")]),...genera().map(g=>option(g,g)),option("+","+ New genus"));
-  $("genus").value=genus;$("newgenus").value="";$("species").value=species;$("label").value=label;
+  $("genus").value=genus;$("newgenus").value="";$("species").value=species;$("label").value=label;$("note").value=note;
   const [y="",m="",d=""]=bought.split("-");
   if(y&&![...$("year").options].some(o=>o.value===y))$("year").add(option(y,y));
   $("year").value=y;$("month").value=m;$("day").value=d;
@@ -801,7 +940,7 @@ function setFields(genus,species,label,bought){
 function startEdit(){
   const p=source.plant,fam=familyOf(p);
   setOrigin(p.origin==="propagated"?"propagated":"bought");lockName(false);
-  setFields(p.genus,p.species,p.label,acquired(p));
+  setFields(p.genus,p.species,p.label,acquired(p),p.note);
   gone=new Set();newDates=new Map();pending=[];
   el.classList.add("editing");info.classList.add("editing");info.scrollTop=0;scroller.scrollTop=0;
   propagateBtn.hidden=false;
@@ -814,7 +953,7 @@ function stopEdit(){
   closeAsk();
   if(!editing())return;
   pending.forEach(p=>URL.revokeObjectURL(p.url));pending=[];
-  el.classList.remove("editing","empty");info.classList.remove("editing");
+  el.classList.remove("editing","empty","adding");info.classList.remove("editing","adding");form.querySelector(".d-head").textContent="Edit plant";addMore.textContent="Add photo";
   stash.append(dropZone,rows,addMore);info.scrollTop=0;scroller.scrollTop=0;
   track.scrollLeft=current*track.clientWidth;
 }
@@ -828,7 +967,7 @@ async function saveEdit(){
   const latest=await (await content("files/download",{path:"rev:"+meta.rev})).json();
   const removed=(latest.photos||[]).filter(f=>gone.has(f.id));
   const photos=(latest.photos||[]).filter(f=>!gone.has(f.id)).map(f=>newDates.has(f.id)?{...f,date:newDates.get(f.id)}:f);
-  const plant={dir:old.dir,genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),
+  const plant={dir:old.dir,genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),note:$("note").value.trim(),
     origin,bought:origin==="bought"?boughtValue():"",propagated:origin==="propagated"?boughtValue():"",
     family:latest.family||"",no:+latest.no||0,main:latest.main!==false,
     updated:new Date().toISOString(),photos:[...photos,...added.filter(a=>!photos.some(f=>f.id===a.id))]};
@@ -844,7 +983,7 @@ let draftFolder=null;
 async function saveNew(){
   const mother=propagateFrom,fresh=mother&&!mother.family;
   const fam=mother?(mother.family||newFamily()):"";
-  const plant={genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),
+  const plant={genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),note:$("note").value.trim(),
     origin,bought:origin==="bought"?boughtValue():"",propagated:origin==="propagated"?boughtValue():"",
     family:fam,no:mother?(fresh?2:nextNo(fam)):0,main:!mother,updated:new Date().toISOString()};
   // reuse the folder if an earlier attempt failed halfway
@@ -1014,8 +1153,19 @@ function take(files){
   });
   return taking;
 }
-dropZone.onclick=addMore.onclick=()=>file.click();
-file.onchange=()=>{take(file.files);file.value=""};
+dropZone.onclick=addMore.onclick=()=>{addFlow=false;file.click()};
+// "Add photo" next to Edit: pick the photos first, then show only the new ones
+function startAdd(){
+  startEdit();info.classList.add("adding");el.classList.add("adding");
+  form.querySelector(".d-head").textContent="New photos";addMore.textContent="Add more";
+  photoList();
+}
+el.querySelector(".d-addphoto").onclick=()=>{if(busy||saving)return;addFlow=true;file.click()};
+file.onchange=()=>{
+  const adding=addFlow&&!editing()&&file.files.length>0;addFlow=false;
+  if(adding)startAdd();
+  take(file.files);file.value="";
+};
 el.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("over")});
 el.addEventListener("dragleave",()=>dropZone.classList.remove("over"));
 el.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove("over");if(editing()&&!saving)take(e.dataTransfer.files)});
@@ -1049,6 +1199,7 @@ async function openDetail(li){
   fill(li);
   document.documentElement.classList.add("locked");
   el.hidden=false;scroller.scrollTop=0;info.scrollTop=0;track.scrollLeft=0;
+  if(li.gi)select(li.gi);
   el.style.visibility="hidden";
   // don't let a slow connection hold up the animation
   try{await Promise.race([big?.decode(),new Promise(done=>setTimeout(done,250))])}catch(e){}
@@ -1061,8 +1212,12 @@ async function openDetail(li){
 async function closeDetail(){
   if(busy||!source)return;busy=true;
   stopEdit();
-  // only the visible photo flies back
+  // always the main photo flies back, whichever one was open
+  if(current!==0)select(0);
   [...track.children].forEach((slide,k)=>slide.hidden=k!==current);track.scrollLeft=0;
+  resetZoom();
+  // the big tile shows the main photo again
+  if(homeTile.gtrack){homeTile.gi=0;homeTile.gtrack.scrollTo({left:0,behavior:"instant"})}
   const to=homeTile.firstChild.getBoundingClientRect(),scrolled=scroller.scrollTop;
   scroller.scrollTop=0;
   await morph(to,false,scrolled);
