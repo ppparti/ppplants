@@ -71,8 +71,18 @@ ul:not(.big){max-width:1100px;margin:0 auto}
 ul.list{max-width:900px}
 .bar{position:relative;top:auto;left:auto;right:auto;padding:8px}
 .menu{top:calc(100% - 4px)}
-@media(min-width:560px){.bar{position:sticky;top:env(safe-area-inset-top)}li{scroll-margin-top:60px}}
-@media(max-width:559.98px){.bar{justify-content:center}}
+.bar{position:sticky;top:env(safe-area-inset-top)}li{scroll-margin-top:60px}
+.fbtn{display:none}
+/* phones: the filter and sort buttons hide behind a square button on the right */
+@media(max-width:559.98px){
+  .bar{justify-content:space-between;align-items:flex-start}
+  .fbtn{display:grid;order:2;position:relative;width:44px;height:44px;padding:0;border:1px solid #171717;background:#fff;color:#171717;place-items:center;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+  .fbtn[aria-expanded="true"]{background:#171717;color:#fff}
+  .fbtn[data-active]::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;background:currentColor}
+  .bar .filters{display:none;order:3;flex:0 0 100%}
+  .bar.open .filters{display:flex}
+  .bar.open .filters button{flex:1;width:auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
 @media(max-width:1081.98px){ul.big{max-width:800px;margin:0 auto}}
 @media(min-width:1602px) and (max-width:1623.98px){ul.big{max-width:1602px;margin:0 auto}}
 .detail{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:rgba(23,23,23,.8);color:#171717;cursor:pointer;overscroll-behavior:contain}
@@ -265,10 +275,11 @@ ul.big .gal{display:block}
 <button class="view" type="button" data-view="small" aria-pressed="true" aria-label="Small grid"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h4v4h-4zM6 0h4v4h-4zM12 0h4v4h-4zM0 6h4v4h-4zM6 6h4v4h-4zM12 6h4v4h-4zM0 12h4v4h-4zM6 12h4v4h-4zM12 12h4v4h-4z"/></svg></button>
 <button class="view" type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h4v4h-4zM6 1h10v2h-10zM0 6h4v4h-4zM6 7h10v2h-10zM0 12h4v4h-4zM6 13h10v2h-10z"/></svg></button>
 </div>
-<div class="group">
+<div class="group filters">
 <button class="filter" type="button" aria-expanded="false" aria-controls="menu">All plants</button>
 <button class="sort" type="button" aria-expanded="false" aria-controls="sortmenu">Recently updated</button>
 </div>
+<button class="fbtn" type="button" aria-expanded="false" aria-label="Filter and sort"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h16v2h-16zM3 7h10v2h-10zM6 11h4v2h-4z"/></svg></button>
 <div class="menu" id="menu" hidden></div>
 <div class="menu" id="sortmenu" hidden></div>
 </div>
@@ -562,8 +573,12 @@ function show(btn,m,open){
   m.style.left=Math.round(Math.min(r.left-border-br.left,br.width-8-m.offsetWidth))+"px";
 }
 const closeMenus=()=>{show(filter,menu,false);show(sort,sortmenu,false)};
+// phones: the square filter button shows or hides the filter and sort buttons
+const fbtn=q(".fbtn");
+const closePanel=()=>{bar.classList.remove("open");fbtn.setAttribute("aria-expanded","false")};
+fbtn.onclick=e=>{e.stopPropagation();const open=!bar.classList.contains("open");closeMenus();bar.classList.toggle("open",open);fbtn.setAttribute("aria-expanded",open)};
 // whole pixels keep the neighbouring icons sharp
-const fit=e=>{e.style.width="";e.style.width=Math.ceil(e.getBoundingClientRect().width)+"px"};
+const fit=e=>{e.style.width="";if(e.offsetWidth)e.style.width=Math.ceil(e.getBoundingClientRect().width)+"px"};
 const sorts={
   updated:["Recently updated",(a,b)=>(b.plant.famUpdated||"").localeCompare(a.plant.famUpdated||"")],
   bought:["Newest",(a,b)=>acquired(b.plant).localeCompare(acquired(a.plant))],
@@ -585,7 +600,7 @@ function sortBy(key){
 }
 for(const [key,[text]] of Object.entries(sorts)){
   const b=document.createElement("button");b.type="button";b.value=key;b.textContent=text;
-  b.onclick=e=>{e.stopPropagation();sortBy(key);closeMenus();store.set("pp_order",key);scrollTo(0,0);sort.focus()};
+  b.onclick=e=>{e.stopPropagation();sortBy(key);closeMenus();closePanel();store.set("pp_order",key);scrollTo(0,0);sort.focus()};
   sortmenu.append(b);
 }
 function renderFilter(){
@@ -594,17 +609,17 @@ function renderFilter(){
   if(!count[genusFilter])genusFilter="";
   const text=g=>{const n=document.createElement("small");n.textContent="("+(g?count[g]:shown.length)+")";return [(g||"All plants")+" ",n]};
   all.forEach(li=>li.hidden=!!li.plant.member||(genusFilter!==""&&li.plant.genus!==genusFilter));
-  filter.replaceChildren(...text(genusFilter));fit(filter);
+  filter.replaceChildren(...text(genusFilter));fit(filter);fbtn.toggleAttribute("data-active",genusFilter!=="");
   menu.replaceChildren(...["",...Object.keys(count).sort()].map(g=>{
     const b=document.createElement("button");b.type="button";b.value=g;b.append(...text(g));b.setAttribute("aria-pressed",g===genusFilter);
-    b.onclick=e=>{e.stopPropagation();genusFilter=g;renderFilter();show(filter,menu,false);scrollTo(0,0);filter.focus()};
+    b.onclick=e=>{e.stopPropagation();genusFilter=g;renderFilter();show(filter,menu,false);closePanel();scrollTo(0,0);filter.focus()};
     return b;
   }));
 }
 filter.onclick=()=>{const open=menu.hidden;closeMenus();show(filter,menu,open)};
 sort.onclick=()=>{const open=sortmenu.hidden;closeMenus();show(sort,sortmenu,open)};
-addEventListener("click",e=>{if(!e.target.closest(".bar"))closeMenus()});
-addEventListener("keydown",e=>{if(e.key==="Escape")closeMenus()});
+addEventListener("click",e=>{if(!e.target.closest(".bar")){closeMenus();closePanel()}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenus();closePanel()}});
 
 const watcher=new IntersectionObserver(found=>found.forEach(f=>{
   if(f.isIntersecting){const li=f.target;li.near=true;loadTile(li);watcher.unobserve(li)}
