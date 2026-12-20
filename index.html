@@ -13,6 +13,14 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <title>ppplants</title>
+<script>
+(function(){
+  function box(t){var d=document.getElementById("dbgbox");if(!d){d=document.createElement("pre");d.id="dbgbox";d.style.cssText="position:fixed;z-index:99999;left:8px;right:8px;bottom:8px;max-height:45vh;overflow:auto;margin:0;padding:10px;background:#fff;color:#b00020;border:2px solid #b00020;font:12px/1.4 monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text";document.body.appendChild(d)}d.textContent+=t+"\n"}
+  addEventListener("error",function(e){box("FEHLER: "+e.message+" ("+String(e.filename||"").split("/").pop()+" Zeile "+e.lineno+":"+e.colno+")"+(e.error&&e.error.stack?"\n"+e.error.stack.split("\n").slice(0,4).join("\n"):""))});
+  addEventListener("unhandledrejection",function(e){box("FEHLER (async): "+(e.reason&&e.reason.stack||e.reason))});
+  addEventListener("DOMContentLoaded",function(){setTimeout(function(){if(!document.querySelector(".empty-note:not([hidden])")&&!document.querySelectorAll("main ul li").length)box("Hinweis: Nach 3 Sekunden ist noch nichts geladen.")},3000)});
+})();
+</script>
 <script>if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelector("meta[name=viewport]").content+=", maximum-scale=1"</script>
 <style>
 :root{color-scheme:light}
