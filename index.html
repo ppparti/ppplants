@@ -34,6 +34,13 @@ img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;backg
 @media(hover:hover){.add:hover{background:#333333;border-color:#333333}}
 .add{position:fixed;z-index:3;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#171717;color:#fff;transition:background-color .15s,color .15s;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 li[hidden]{display:none!important}
+li.arch-tile{display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;column-gap:4px;padding:8px;aspect-ratio:3/4;border:0;background:#f1f1f1;color:#767676;font-size:14px;font-weight:400;text-align:center}
+li.arch-tile strong{font-weight:400}
+li.arch-tile small{font-size:inherit;font-weight:400;opacity:1}
+@media(hover:hover){li.arch-tile:hover{background:#EAEAEA;color:#171717}}
+@media(max-width:1081.98px){ul.big li.arch-tile{aspect-ratio:auto;height:160px}}
+ul.list li.arch-tile{display:block;height:auto;aspect-ratio:auto;padding:14px 16px 14px 0;background:none;text-align:left}
+@media(hover:hover){ul.list li.arch-tile:hover{background:none}}
 .bar{position:fixed;z-index:3;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:4px}
 .group{display:flex;height:44px;border:1px solid #171717;background:#fff}
 .view,.filter{height:42px;border:0;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -152,6 +159,9 @@ ul.list{max-width:900px}
 .d-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-height:220px;margin-bottom:16px;padding:24px;border:1px solid #171717;background:#f1f1f1;color:#171717;font:inherit;font-weight:700;cursor:pointer}
 .d-drop small{font-weight:400;font-size:12px}
 .d-drop.over{background:#EAEAEA}
+.d-dropmask{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(23,23,23,.88);pointer-events:none}
+.d-dropmask div{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed #fff;color:#fff;font-weight:700;font-size:20px;text-align:center}
+.detail.dragging .d-dropmask{display:flex}
 @media(hover:hover){.d-drop:hover{background:#EAEAEA}}
 @media(hover:none){.d-drop small{display:none}}
 .detail ul.d-rows{display:block;max-width:none;list-style:none;margin:0;padding:0}
@@ -161,7 +171,7 @@ ul.list{max-width:900px}
 .d-edit .d-rows input{margin-top:4px;font-weight:400;-webkit-appearance:none;appearance:none;text-align:left}
 .d-remove{width:44px;height:44px;padding:0;border:0;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer}
 @media(hover:hover){.d-remove:hover{background:#f1f1f1}}
-.d-more-add{margin:12px 0 16px}
+.d-more-add{margin:0 0 12px}
 /* new plant: photo area on the left or on top */
 .d-preview{display:none;position:absolute;inset:0}
 .detail.creating .d-photo{display:block}
@@ -183,6 +193,10 @@ ul.list{max-width:900px}
 .detail .d-edit ul.d-list li{grid-template-columns:72px minmax(0,1fr) 52px}
 .d-list .d-frame{width:72px;margin:0;overflow:clip;cursor:pointer}
 .d-list li.gone .d-frame img,.d-list li.gone label{opacity:.3}
+.d-list li.up .d-frame img,.d-list li.err .d-frame img{opacity:.5}
+.d-list li.up .d-frame::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;box-sizing:border-box;border:2px solid rgba(23,23,23,.2);border-top-color:#171717;border-radius:50%;animation:d-spin .8s linear infinite}
+.d-list li.err .d-frame::after{content:"!";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;color:#171717}
+@keyframes d-spin{to{transform:rotate(360deg)}}
 .d-list .d-remove{width:52px}
 .d-undo{width:52px;height:32px;padding:0;border:0;background:#171717;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 @media(hover:hover){.d-undo:hover{background:#333333}}
@@ -238,6 +252,16 @@ main li span b{position:relative;z-index:1}
 @media(hover:hover){.d-ob:not([aria-pressed="true"]):hover{background:#f1f1f1}}
 .d-btn.d-propagate{margin:0 0 16px}
 .detail.creating .d-link,.detail.creating .d-propagate{display:none}
+.arch-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 16px;font-size:14px}
+.arch-head[hidden]{display:none}
+.arch-head button{padding:8px 0;border:0;background:none;color:#171717;font:inherit;font-weight:700;cursor:pointer}
+.arch-head{padding:12px 0;max-width:min(1100px,calc(100% - 16px));margin:0 auto}
+main:has(>ul.list:not(.batch-list)) .arch-head{max-width:min(900px,calc(100% - 16px))}
+main:has(>ul.big) .arch-head{max-width:calc(100% - 16px)}
+@media(max-width:1081.98px){main:has(>ul.big) .arch-head{max-width:min(800px,calc(100% - 16px))}}
+@media(min-width:1602px) and (max-width:1623.98px){main:has(>ul.big) .arch-head{max-width:calc(100% - 16px)}}
+.menu button.sep{border-top:1px solid #171717;color:#767676;font-weight:400}
+@media(hover:hover){.menu button.sep:hover{background:#f1f1f1}}
 .d-edit input:disabled{border-color:#EAEAEA;opacity:.4}
 .d-link{flex:none;align-self:center;margin:12px 0 0;padding:8px 12px;border:0;background:none;color:#171717;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .d-link[hidden]{display:none}
@@ -266,6 +290,54 @@ ul.big .gal{display:block}
 .d-edit textarea:focus{outline:3px solid #EAEAEA;outline-offset:0;background-color:#f1f1f1}
 .d-edit textarea:disabled{border-color:#EAEAEA;opacity:.4}
 .d-note-row[hidden]{display:none}
+
+/* ---------- edit several plants at once ---------- */
+.b-showarch{display:none;align-items:center;justify-content:flex-end;gap:8px;max-width:900px;margin:0 auto;padding:28px 8px 12px;font-size:14px;line-height:1.3;color:#171717;cursor:pointer;user-select:none}
+.batchmode .b-showarch{display:flex}
+.b-showarch input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:0;border:1px solid #171717;border-radius:0;background:#fff;cursor:pointer}
+.b-showarch input:checked{background:#171717 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2'%3E%3Cpath d='M2.5 8.5l3.8 3.8L13.5 4'/%3E%3C/svg%3E") center/12px no-repeat}
+.b-showarch input:focus-visible{outline:3px solid #EAEAEA;outline-offset:0}
+.b-confirm{color:#171717}
+.b-confirm .d-ask .d-btn.b-go{margin-top:4px}
+.b-confirm button:focus-visible{outline:3px solid #EAEAEA;outline-offset:0}
+.bedit{position:fixed;z-index:3;right:calc(76px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
+@media(hover:hover){.bedit:hover{background:#f1f1f1}.batchmode .bedit:hover{background:#333333}}
+.bedit .i-done,.batchmode .bedit .i-edit{display:none}
+.batchmode .bedit .i-done{display:block}
+.batchmode .bedit{background:#171717;color:#fff;right:calc(16px + env(safe-area-inset-right))}
+.batchmode .add{display:none}
+.batchmode main>ul:not(.batch-list),.batchmode .arch-head,.batchmode .empty-note,.batchmode .bar>.group:not(.filters){display:none}
+.batch-list[hidden]{display:none}
+.batch-list{padding-bottom:160px}
+ul.batch-list li{gap:12px;padding:0 8px 0 0}
+ul.batch-list li:focus-visible{outline:3px solid #EAEAEA;outline-offset:-3px}
+.b-check{flex:none;width:16px;height:16px;margin-left:12px;border:1px solid #171717;background:#fff;color:transparent;display:grid;place-items:center}
+ul.batch-list li[aria-checked="true"]{background:#f1f1f1}
+ul.batch-list li[aria-checked="true"] .b-check{background:#171717;color:#fff}
+ul.batch-list li.fam-head{height:44px;margin-top:10px}
+ul.batch-list li.fam-head b{font-size:14px;line-height:1.3;background:none;color:#171717;padding:0;font-weight:700}
+ul.batch-list li.fam-row{margin-left:21px}
+ul.batch-list li.fam-row::before{content:"";position:absolute;left:-2px;top:0;bottom:-2px;width:2px;background:#171717}
+ul.batch-list li.fam-row.fam-last::before{bottom:0}
+ul.batch-list li.fam-row.fam-last{margin-bottom:10px}
+ul.batch-list li.archived b,ul.batch-list li.archived em{color:#767676}
+ul.batch-list li.archived img{opacity:.45}
+ul.batch-list li[aria-checked="true"] em{background:#fff}
+ul.batch-list li.b-empty{display:block;height:auto;aspect-ratio:auto;padding:16px 8px;color:#767676;font-size:14px;line-height:1.5;cursor:default;background:none}
+.b-detach{flex:none;margin-left:auto;height:28px;padding:0 8px;border:1px solid #171717;background:#fff;color:#171717;font:inherit;font-size:12px;cursor:pointer}
+@media(hover:hover){.b-detach:hover{background:#f1f1f1}}
+.bbar{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;max-width:calc(100vw - 16px);padding:6px 6px 6px 16px;background:#171717;color:#fff;border-radius:0;font-size:14px;white-space:nowrap}
+.bbar[hidden]{display:none}
+.bbar .bn{margin-right:10px}
+.bbar .bn strong{font-weight:400}
+.bbar .bn em{padding:0;background:none;color:inherit;font-style:normal;display:inline}
+.bbar button{height:32px;padding:0 12px;border:0;border-radius:0;background:none;color:#fff;font:inherit;cursor:pointer}
+.bbar button.b-clear{display:grid;place-items:center;width:32px;padding:0;margin-left:4px}
+@media(hover:hover){.bbar button:hover:not(:disabled){background:#333333}}
+.bbar button:disabled{opacity:.4;cursor:default}
+@media(max-width:699px){.bbar{bottom:calc(84px + env(safe-area-inset-bottom));padding-left:12px}.bbar button{padding:0 8px}.bbar .bn em{display:none}.bbar .bn{margin-right:6px;font-weight:700}}
+.batchmode .fbtn{margin-left:auto}
+@media(max-width:559px){.b-detach{height:26px;padding:0 6px;font-size:11px}ul.batch-list li{gap:8px;padding:0 4px 0 0}.b-check{margin-left:8px}ul.batch-list li.fam-row{margin-left:17px}}
 </style>
 </head>
 <body>
@@ -284,10 +356,30 @@ ul.big .gal{display:block}
 <div class="menu" id="sortmenu" hidden></div>
 </div>
 <main>
+<div class="arch-head" hidden><button type="button">↩ Back to plants</button><b>Archive</b></div>
 <ul></ul>
 <p class="empty-note" role="status" hidden></p>
+<label class="b-showarch"><input type="checkbox">Show archived</label>
+<ul class="list batch-list" hidden></ul>
 </main>
 <button class="add" type="button" aria-label="Add new plant"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 0h2v7h7v2H9v7H7V9H0V7h7z"/></svg></button>
+<button class="bedit" type="button" aria-label="Edit several plants" aria-pressed="false"><svg class="i-edit" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14v-3.5l9-9 3.5 3.5-9 9zM9.5 3l3.5 3.5"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+<div class="bbar" role="toolbar" aria-label="Selected plants" hidden>
+<div class="bn"><strong></strong><em> plants selected:</em></div>
+<button type="button" class="b-archive">Archive</button>
+<button type="button" class="b-unarchive">Unarchive</button>
+<button type="button" class="b-merge">Merge</button>
+<button type="button" class="b-delete">Delete</button>
+<button type="button" class="b-clear" aria-label="Deselect all" title="Deselect all"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+</div>
+<div class="d-confirm b-confirm" role="alertdialog" aria-modal="true" aria-labelledby="b-ask-title" hidden>
+<div class="d-ask">
+<h2 id="b-ask-title"></h2>
+<p></p>
+<button class="d-btn b-keep" type="button">Keep them</button>
+<button class="d-btn d-add b-go" type="button">Delete</button>
+</div>
+</div>
 
 <div class="detail" role="dialog" aria-modal="true" aria-label="Plant" hidden>
 <div class="d-panel">
@@ -306,7 +398,6 @@ ul.big .gal{display:block}
 <div class="d-more"></div>
 <div class="d-actions">
 <button class="d-btn d-editbtn" type="button">Edit</button>
-<button class="d-btn d-addphoto" type="button">Add photo</button>
 </div>
 <form class="d-edit d-editform" novalidate>
 <h2 class="d-head">Edit plant</h2>
@@ -329,6 +420,7 @@ ul.big .gal{display:block}
 <button class="d-btn d-propagate" type="button">Add propagation</button>
 <button class="d-link d-main" type="button" hidden>Use as main plant</button>
 <button class="d-link d-unfam" type="button" hidden>Detach from family</button>
+<button class="d-link d-archive" type="button">Archive plant</button>
 <button class="d-delete" type="button">Delete plant</button>
 <div class="d-actions">
 <button class="d-btn d-cancel" type="button">Cancel</button>
@@ -486,7 +578,7 @@ async function listPlants(){
       const dir=entry.path_display.split("/").slice(-2)[0];
       return {dir,rev:entry.rev,genus:data.genus||"",species:data.species||"",label:data.label||"",note:data.note||"",
         origin:data.origin==="propagated"?"propagated":"bought",bought:data.bought||"",propagated:data.propagated||"",
-        family:data.family||"",no:+data.no||0,main:data.main!==false,
+        family:data.family||"",no:+data.no||0,main:data.main!==false,archived:!!data.archived,
         updated:data.updated||"",photos:data.photos||[]};
     }catch(e){return null}
   }));
@@ -494,10 +586,10 @@ async function listPlants(){
 }
 const infoBlob=p=>JSON.stringify({version:1,genus:p.genus,species:p.species,label:p.label,note:p.note||"",
   origin:p.origin||"bought",bought:p.bought||"",propagated:p.propagated||"",
-  family:p.family||"",no:p.no||0,main:!!p.main,updated:p.updated,photos:p.photos},null,2);
+  family:p.family||"",no:p.no||0,main:!!p.main,archived:!!p.archived,updated:p.updated,photos:p.photos},null,2);
 // Eine Familie: gleichwertige Pflanzen, eine davon steht in der Übersicht
 const byNo=(a,b)=>(+a.no||0)-(+b.no||0)||a.dir.localeCompare(b.dir);
-const familyOf=p=>p.family?plants.filter(x=>x.family===p.family).sort(byNo):[p];
+const familyOf=p=>p.family?plants.filter(x=>x.family===p.family&&!x.archived===!p.archived).sort(byNo):[p];
 const chipName=(p,i)=>p.label||String(i+1).padStart(2,"0");
 const acquired=p=>(p.origin==="propagated"?p.propagated:p.bought)||"";
 const nextNo=f=>Math.max(0,...plants.filter(p=>p.family===f).map(p=>+p.no||0))+1;
@@ -506,7 +598,7 @@ function arrange(){
   const fams=new Map();
   for(const p of plants){
     p.member=false;p.count=1;p.famUpdated=p.updated;p.extra=[];
-    if(p.family)fams.set(p.family,[...(fams.get(p.family)||[]),p]);
+    if(p.family){const k=p.family+(p.archived?"|a":"");fams.set(k,[...(fams.get(k)||[]),p])}
   }
   for(const fam of fams.values()){
     fam.sort(byNo);
@@ -541,11 +633,15 @@ async function uploadPhotos(dir,pending){
   return done;
 }
 // a readable folder per plant, numbered when the name exists already
-async function createFolder(name){
+async function createFolder(name,from){
   const base=name.replace(/[\\/:*?"<>|\u0000-\u001f]/g," ").replace(/\s+/g," ").replace(/[. ]+$/,"").slice(0,80)||"Plant";
   for(let n=1;n<200;n++){
     const dir=n===1?base:base+" "+n;
-    try{await rpc("files/create_folder_v2",{path:"/plants/"+dir,autorename:false});return dir}
+    try{
+      if(from)await rpc("files/move_v2",{from_path:"/plants/"+from,to_path:"/plants/"+dir,autorename:false});
+      else await rpc("files/create_folder_v2",{path:"/plants/"+dir,autorename:false});
+      return dir;
+    }
     catch(e){if(!(e.status===409&&e.message.includes("conflict")))throw e}
   }
   throw new Error("No free folder name");
@@ -555,7 +651,7 @@ async function createFolder(name){
 const list=q("main ul"),views=document.querySelectorAll(".view"),note=q(".empty-note");
 const filter=q(".filter"),menu=q("#menu"),sort=q(".sort"),sortmenu=q("#sortmenu"),bar=q(".bar");
 function setView(v){
-  const top=[...list.children].find(li=>li.getBoundingClientRect().bottom>(innerWidth>=560?60:0)),scrolled=scrollY>0;
+  const top=tilesOf().find(li=>li.getBoundingClientRect().bottom>(innerWidth>=560?60:0)),scrolled=scrollY>0;
   list.className=v==="small"?"":v;
   views.forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===v));
   if(scrolled&&top)top.scrollIntoView();
@@ -570,11 +666,14 @@ function show(btn,m,open){
   // left aligned below its button, but never past the right edge
   const br=bar.getBoundingClientRect(),r=btn.getBoundingClientRect(),border=btn===filter?1:0;
   m.style.right="auto";
+  // phones (filter icon button visible): the flyout is exactly as wide as its button
+  const phone=getComputedStyle(fbtn).display!=="none";
+  m.style.boxSizing=phone?"border-box":"";m.style.minWidth=phone?"0":"";m.style.width=phone?Math.round(r.width)+"px":"";
   m.style.left=Math.round(Math.min(r.left-border-br.left,br.width-8-m.offsetWidth))+"px";
 }
 const closeMenus=()=>{show(filter,menu,false);show(sort,sortmenu,false)};
 // phones: the square filter button shows or hides the filter and sort buttons
-const fbtn=q(".fbtn");
+const fbtn=q(".fbtn"),archHead=q(".arch-head");
 const closePanel=()=>{bar.classList.remove("open");fbtn.setAttribute("aria-expanded","false")};
 fbtn.onclick=e=>{e.stopPropagation();const open=!bar.classList.contains("open");closeMenus();bar.classList.toggle("open",open);fbtn.setAttribute("aria-expanded",open)};
 // whole pixels keep the neighbouring icons sharp
@@ -584,38 +683,63 @@ const sorts={
   bought:["Newest",(a,b)=>acquired(b.plant).localeCompare(acquired(a.plant))],
   name:["Name (A–Z)",(a,b)=>fullName(a.plant).localeCompare(fullName(b.plant),"en")]
 };
-let order=sorts[store.get("pp_order")]?store.get("pp_order"):"updated",genusFilter="";
+const tilesOf=()=>[...list.children].filter(li=>li.plant);
+// the last box of the grid: leads to the archive
+const archTile=document.createElement("li");archTile.className="arch-tile";archTile.tabIndex=0;archTile.setAttribute("role","button");archTile.hidden=true;list.append(archTile);
+let emptyOk="";
+const enterArchive=()=>{archiveMode=true;emptyOk=genusFilter;renderFilter();scrollTo(0,0)};
+archTile.onclick=enterArchive;
+archTile.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enterArchive()}};
+let order=sorts[store.get("pp_order")]?store.get("pp_order"):"updated",genusFilter="",archiveMode=false,batchMode=false;
 function sortBy(key){
   order=key;
-  const sorted=[...list.children].sort(sorts[key][1]);
+  if(batchMode){[...sortmenu.children].forEach(b=>b.setAttribute("aria-pressed",b.value===key));sort.textContent=sorts[key][0];fit(sort);return}
+  const sorted=tilesOf().sort(sorts[key][1]);
   // nur umsortieren, wenn sich etwas ändert; sonst springt die Seite (Fokus auf einer verschobenen Kachel)
-  if(sorted.some((li,i)=>li!==list.children[i])){
+  if(sorted.some((li,i)=>li!==tilesOf()[i])){
     const y=scrollY,f=document.activeElement,keep=list.contains(f);
     list.append(...sorted);
     if(keep)f.focus({preventScroll:true});
     scrollTo(0,y);
   }
+  if(list.lastElementChild!==archTile)list.append(archTile);
   [...sortmenu.children].forEach(b=>b.setAttribute("aria-pressed",b.value===key));
   sort.textContent=sorts[key][0];fit(sort);
 }
 for(const [key,[text]] of Object.entries(sorts)){
   const b=document.createElement("button");b.type="button";b.value=key;b.textContent=text;
-  b.onclick=e=>{e.stopPropagation();sortBy(key);closeMenus();closePanel();store.set("pp_order",key);scrollTo(0,0);sort.focus()};
+  b.onclick=e=>{e.stopPropagation();sortBy(key);if(batchMode)renderBatch();closeMenus();closePanel();store.set("pp_order",key);scrollTo(0,0);sort.focus()};
   sortmenu.append(b);
 }
 function renderFilter(){
-  const all=[...list.children],shown=all.filter(li=>!li.plant.member),count={};
+  if(batchMode)return renderBatch();
+  if(archiveMode&&!plants.some(p=>p.archived))archiveMode=false;
+  document.body.classList.toggle("archive",archiveMode);archHead.hidden=!archiveMode;
+  const all=tilesOf(),inMode=li=>!!li.plant.archived===archiveMode,shown=all.filter(li=>!li.plant.member&&inMode(li)),count={};
   shown.forEach(li=>count[li.plant.genus]=(count[li.plant.genus]||0)+1);
-  if(!count[genusFilter])genusFilter="";
-  const text=g=>{const n=document.createElement("small");n.textContent="("+(g?count[g]:shown.length)+")";return [(g||"All plants")+" ",n]};
-  all.forEach(li=>li.hidden=!!li.plant.member||(genusFilter!==""&&li.plant.genus!==genusFilter));
-  filter.replaceChildren(...text(genusFilter));fit(filter);fbtn.toggleAttribute("data-active",genusFilter!=="");
+  if(archiveMode&&genusFilter&&genusFilter===emptyOk&&!count[genusFilter])count[genusFilter]=0;
+  if(!count[genusFilter]&&!(archiveMode&&genusFilter&&genusFilter===emptyOk))genusFilter="";
+  if(!archiveMode)emptyOk="";
+  const text=g=>{const n=document.createElement("small");n.textContent="("+(g?count[g]:shown.length)+")";return [(g||(archiveMode?"All archived plants":"All plants"))+" ",n]};
+  all.forEach(li=>li.hidden=!!li.plant.member||!inMode(li)||(genusFilter!==""&&li.plant.genus!==genusFilter));
+  filter.replaceChildren(...text(genusFilter));fit(filter);fbtn.toggleAttribute("data-active",genusFilter!==""||archiveMode);
   menu.replaceChildren(...["",...Object.keys(count).sort()].map(g=>{
     const b=document.createElement("button");b.type="button";b.value=g;b.append(...text(g));b.setAttribute("aria-pressed",g===genusFilter);
     b.onclick=e=>{e.stopPropagation();genusFilter=g;renderFilter();show(filter,menu,false);closePanel();scrollTo(0,0);filter.focus()};
     return b;
   }));
+  // the way to the archive and back: the last entry of this menu
+  const arch=all.filter(li=>!li.plant.member&&li.plant.archived),archived=genusFilter?arch.filter(li=>li.plant.genus===genusFilter).length:arch.length;
+  archTile.innerHTML="<strong>\u21AA Archive</strong> <small>("+archived+")</small>";archTile.hidden=archiveMode||!archived;
+  if(archiveMode||arch.length){
+    const b=document.createElement("button");b.type="button";b.className="sep";
+    if(archiveMode)b.textContent="\u21A9 Back to plants";else{const n=document.createElement("small");n.textContent="("+archived+")";b.append("\u21AA Archive"+(genusFilter?"d "+genusFilter:"")+" ",n)}
+    b.onclick=e=>{e.stopPropagation();if(archiveMode)archiveMode=false;else{archiveMode=true;emptyOk=genusFilter}renderFilter();show(filter,menu,false);closePanel();scrollTo(0,0);filter.focus()};
+    menu.append(b);
+  }
+  if(plants.length)emptyNote(emptyText());
 }
+archHead.querySelector("button").onclick=()=>{archiveMode=false;renderFilter();scrollTo(0,0)};
 filter.onclick=()=>{const open=menu.hidden;closeMenus();show(filter,menu,open)};
 sort.onclick=()=>{const open=sortmenu.hidden;closeMenus();show(sort,sortmenu,open)};
 addEventListener("click",e=>{if(!e.target.closest(".bar")){closeMenus();closePanel()}});
@@ -709,7 +833,7 @@ function makeTile(plant){
 }
 function render(){
   arrange();
-  const tiles=new Map([...list.children].map(li=>[li.plant.dir,li]));
+  const tiles=new Map(tilesOf().map(li=>[li.plant.dir,li]));
   for(const plant of plants){
     const li=tiles.get(plant.dir);
     if(!li)makeTile(plant);
@@ -719,6 +843,10 @@ function render(){
   sortBy(order);renderFilter();
 }
 function emptyNote(text){note.textContent=text;note.hidden=!text}
+function emptyText(){
+  if(plants.some(p=>!!p.archived===archiveMode&&(!archiveMode||!genusFilter||p.genus===genusFilter)))return "";
+  return archiveMode?(genusFilter?"No archived "+genusFilter+" plants.":"Nothing archived yet."):plants.length?"All your plants are archived.":"No plants yet. Tap + to add your first one.";
+}
 
 let syncing=false;
 async function sync(){
@@ -728,7 +856,7 @@ async function sync(){
   try{
     const found=await listPlants();
     if(!source&&!creating){plants=found;remember();render()}
-    emptyNote(plants.length?"":"No plants yet. Tap + to add your first one.");
+    emptyNote(emptyText());
   }catch(e){
     emptyNote("");
     if(store.get("pp_refresh"))toast(plants.length?"Couldn't reach Dropbox. Showing the last loaded plants.":"Couldn't reach Dropbox. Please check your connection and reload.");
@@ -739,9 +867,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 /* ---------- detail view ---------- */
 const el=q(".detail"),closeBtn=el.querySelector(".d-close"),track=el.querySelector(".d-track"),count=el.querySelector(".d-count");
 const scroller=el.querySelector(".d-scroll"),panel=el.querySelector(".d-panel"),photoArea=el.querySelector(".d-photo"),info=el.querySelector(".d-info");
-const rest=[q("main"),q(".bar"),q(".add")];
+const rest=[q("main"),q(".bar"),q(".add"),q(".bedit"),q(".bbar")];
 let source=null,homeTile=null,busy=false,saving=false,current=0,big=null,mark=()=>{},shown=[];
-const tileFor=dir=>[...list.children].find(li=>li.plant.dir===dir);
+const tileFor=dir=>tilesOf().find(li=>li.plant.dir===dir);
 function formatDate(v){
   if(!v)return "Unknown";
   const [y,m,d]=v.split("-").map(Number);
@@ -893,7 +1021,7 @@ const kept=()=>pending.filter(p=>!p.off);
 const validDate=v=>v>="1990-01-01"&&v<=iso(Date.now());
 const datesOk=()=>kept().every(p=>validDate(p.date))&&[...newDates].every(([id,v])=>gone.has(id)||validDate(v));
 function refreshSave(){
-  save.disabled=saving||!genusValue()||!$("species").value.trim()||!datesOk()||((creating||addingPhotos())&&!kept().length);
+  save.disabled=saving||!genusValue()||!$("species").value.trim()||!datesOk()||((creating||addingPhotos())&&!kept().length)||kept().some(p=>p.up!=="ok");
   save.textContent=saving?"Saving…":gone.size?"Save · delete "+gone.size+(gone.size>1?" photos":" photo"):"Save";
 }
 function check(){
@@ -911,7 +1039,7 @@ function dateField(input,value,set){
   input.onchange=()=>{set(input.value);refreshSave()};
 }
 const trash='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h13M5.5 3.5v-2h5v2M3 3.5l1 11h8l1-11M6.5 6.5v5M9.5 6.5v5"/></svg>';
-function photoRow({date,name,off,setDate,toggle,show,removable=true,picture}){
+function photoRow({date,name,off,setDate,toggle,show,removable=true,picture,p}){
   const item=document.createElement("li"),frame=document.createElement("div"),img=document.createElement("img"),label=document.createElement("label"),input=document.createElement("input");
   item.className=off?"gone":"";frame.className="d-frame";img.alt=name;picture(img);frame.append(img);if(show)frame.onclick=show;
   dateField(input,date,setDate);input.disabled=off;label.append("Date",input);
@@ -921,13 +1049,19 @@ function photoRow({date,name,off,setDate,toggle,show,removable=true,picture}){
     if(off)b.textContent="Undo";else b.innerHTML=trash;
     b.setAttribute("aria-label",(off?"Keep ":"Delete ")+name);b.onclick=()=>{if(!saving)toggle()};
   }
-  item.append(frame,label,b);return item;
+  item.p=p;item.append(frame,label,b);return item;
 }
 const local=url=>img=>img.src=url;
 function photoList(){
   const inNew=creating,old=inNew?[]:shown,removable=inNew||old.length-gone.size+kept().length>1;
-  const added=pending.map((p,i)=>photoRow({date:p.date,name:(inNew?"photo ":"new photo ")+(i+1),off:!!p.off,removable,picture:local(p.url),
-    setDate:v=>p.date=v,toggle:()=>{p.off=!p.off;photoList()}}));
+  const added=pending.map((p,i)=>photoRow({p,date:p.date,name:(inNew?"photo ":"new photo ")+(i+1),off:!!p.off,removable,picture:local(p.url),show:()=>{if(p.up==="err")startUpload(p)},
+    setDate:v=>p.date=v,toggle:()=>{
+      if(inNew){ // new plant: removing really removes the photo (and its already uploaded file)
+        pending=pending.filter(x=>x!==p);photoList();
+        (async()=>{try{await p.job}catch(e){}if(p.file&&p.dir)rpc("files/delete_v2",{path:"/plants/"+p.dir+"/"+p.file}).catch(()=>{})})();
+        return;
+      }
+      p.off=!p.off;photoList()}}));
   if(inNew){
     rows.replaceChildren(...added);
     dropZone.hidden=pending.length>0;addMore.hidden=!pending.length;
@@ -937,12 +1071,49 @@ function photoList(){
     if(cover)preview.src=cover.url;else preview.removeAttribute("src");
   }else{
     addMore.hidden=false;
-    grid.replaceChildren(...(addingPhotos()?[]:old).map((photo,i)=>photoRow({date:newDates.get(photo.id)??photo.date,name:"photo "+(i+1),off:gone.has(photo.id),removable,
+    grid.replaceChildren(...added,...(addingPhotos()?[]:old).map((photo,i)=>photoRow({date:newDates.get(photo.id)??photo.date,name:"photo "+(i+1),off:gone.has(photo.id),removable,
       picture:img=>showImage(img,pathOf(source.plant,photo),"thumb"),
       setDate:v=>v===photo.date?newDates.delete(photo.id):newDates.set(photo.id,v),
-      toggle:()=>{gone.has(photo.id)?gone.delete(photo.id):gone.add(photo.id);photoList()},show:()=>select(i)})),...added);
+      toggle:()=>{gone.has(photo.id)?gone.delete(photo.id):gone.add(photo.id);photoList()},show:()=>select(i)})));
   }
-  refreshSave();
+  markRows();refreshSave();
+}
+// photos are uploaded as soon as they are chosen; a small spinner shows until they are done
+let draft=null,draftJob=null;
+const draftDir=()=>draftJob||=(async()=>{
+  const d="_draft_"+b64(crypto.getRandomValues(new Uint8Array(6)));
+  await rpc("files/create_folder_v2",{path:"/plants/"+d,autorename:false});draft=d;return d;
+})().catch(e=>{draftJob=null;throw e});
+function markRows(){
+  for(const li of [...rows.children,...grid.children]){
+    if(!li.p)continue;
+    li.classList.toggle("up",li.p.up==="busy");li.classList.toggle("err",li.p.up==="err");
+    li.querySelector(".d-frame").setAttribute("aria-busy",li.p.up==="busy");
+  }
+}
+function startUpload(p){
+  p.up="busy";p.file=null;toast("");markRows();refreshSave();
+  const mine=creating;
+  p.job=(async()=>{
+    const dir=mine?await draftDir():source.plant.dir;
+    const file=p.date+"_"+b64(crypto.getRandomValues(new Uint8Array(6)))+".jpg";
+    await content("files/upload",{path:"/plants/"+dir+"/"+file,mode:"add",autorename:false,mute:true},await withDate(p.blob,p.date,p.time));
+    p.dir=dir;p.file=file;p.up="ok";
+  })().catch(()=>{p.up="err";toast("A photo could not be uploaded. Tap it to try again.")}).then(()=>{markRows();refreshSave()});
+  return p.job;
+}
+// what was uploaded but not saved is deleted again
+function cleanupUploads(){
+  const list=pending.filter(p=>!p.keep),dj=draftJob,fd=draftFolder;
+  draft=null;draftJob=null;draftFolder=null;
+  if(!list.length&&!dj&&!fd)return;
+  (async()=>{
+    await Promise.allSettled(list.map(p=>p.job).concat(dj?[dj]:[]));
+    const dirs=new Set([fd,dj&&await dj.catch(()=>null)].filter(Boolean));
+    const del=path=>rpc("files/delete_v2",{path}).catch(()=>{});
+    for(const d of dirs)await del("/plants/"+d);
+    for(const p of list)if(p.file&&p.dir&&!dirs.has(p.dir))await del("/plants/"+p.dir+"/"+p.file);
+  })();
 }
 const genera=()=>[...new Set(plants.map(p=>p.genus))].sort();
 function setFields(genus,species,label,bought,note=""){
@@ -961,12 +1132,14 @@ function startEdit(){
   propagateBtn.hidden=false;
   mainBtn.hidden=fam.length<2||!p.member;
   unfamBtn.hidden=fam.length<2;
-  form.querySelector(".d-actions").before(addMore,propagateBtn,mainBtn,unfamBtn,el.querySelector(".d-delete"));
+  grid.before(addMore);archiveBtn.textContent=p.archived?"Unarchive plant":"Archive plant";
+  form.querySelector(".d-actions").before(propagateBtn,mainBtn,unfamBtn,archiveBtn,el.querySelector(".d-delete"));
   check();photoList();before=state();
 }
 function stopEdit(){
   closeAsk();
   if(!editing())return;
+  cleanupUploads();
   pending.forEach(p=>URL.revokeObjectURL(p.url));pending=[];
   el.classList.remove("editing","empty","adding");info.classList.remove("editing","adding");form.querySelector(".d-head").textContent="Edit plant";addMore.textContent="Add photo";
   stash.append(dropZone,rows,addMore);info.scrollTop=0;scroller.scrollTop=0;
@@ -984,7 +1157,7 @@ async function saveEdit(){
   const photos=(latest.photos||[]).filter(f=>!gone.has(f.id)).map(f=>newDates.has(f.id)?{...f,date:newDates.get(f.id)}:f);
   const plant={dir:old.dir,genus:genusValue(),species:$("species").value.trim(),label:$("label").value.trim(),note:$("note").value.trim(),
     origin,bought:origin==="bought"?boughtValue():"",propagated:origin==="propagated"?boughtValue():"",
-    family:latest.family||"",no:+latest.no||0,main:latest.main!==false,
+    family:latest.family||"",no:+latest.no||0,main:latest.main!==false,archived:!!latest.archived,
     updated:new Date().toISOString(),photos:[...photos,...added.filter(a=>!photos.some(f=>f.id===a.id))]};
   await writeInfo(plant,{".tag":"update",update:meta.rev});
   plants=plants.map(p=>p.dir===plant.dir?plant:p);li.plant=plant;
@@ -1002,7 +1175,11 @@ async function saveNew(){
     origin,bought:origin==="bought"?boughtValue():"",propagated:origin==="propagated"?boughtValue():"",
     family:fam,no:mother?(fresh?2:nextNo(fam)):0,main:!mother,updated:new Date().toISOString()};
   // reuse the folder if an earlier attempt failed halfway
-  draftFolder||=await createFolder(plant.genus+" "+plant.species);
+  if(!draftFolder){
+    const from=draftJob?await draftJob:null;
+    draftFolder=await createFolder(plant.genus+" "+plant.species,from);
+    draft=null;draftJob=null;pending.forEach(p=>{if(p.file)p.dir=draftFolder});
+  }
   plant.dir=draftFolder;
   plant.photos=await uploadPhotos(plant.dir,kept());
   await writeInfo(plant,"add");
@@ -1020,18 +1197,19 @@ form.onsubmit=async e=>{
   catch(err){toast("Saving didn't work. Please check your connection and try again.")}
   saving=false;form.inert=false;refreshSave();
   if(!li)return;
+  kept().forEach(p=>p.keep=true);
   remember();
   // show photos from this device right away instead of loading them again
   for(const p of kept())urls.set("thumb/plants/"+li.plant.dir+"/"+p.file,URL.createObjectURL(p.blob));
   for(const p of kept()){const k="thumb/plants/"+li.plant.dir+"/"+p.file;loading.set(k,Promise.resolve(urls.get(k)))}
   if(creating){endNew();source=li;if(!li.plant.member)homeTile=li}else stopEdit();
-  li.near=true;render();emptyNote("");
+  li.near=true;if(archiveMode){archiveMode=false;genusFilter=""}render();emptyNote(emptyText());
   if(li.hidden&&!li.plant.member){genusFilter="";renderFilter()}
   fill(li);info.scrollTop=0;scroller.scrollTop=0;track.scrollLeft=0;closeBtn.focus({preventScroll:true});
 };
 
 /* ---------- discard question ---------- */
-const ask=q(".d-confirm");
+const ask=el.querySelector(".d-confirm");
 let afterDiscard=null;
 const dirty=()=>editing()&&(state()!==before||kept().length>0);
 const askTexts=[...ask.querySelectorAll("h2,p,button")],discardTexts=askTexts.map(n=>n.textContent);
@@ -1078,12 +1256,12 @@ async function deletePlant(){
   if(!reducedMotion())try{await el.animate([{opacity:1},{opacity:0}],{duration:200}).finished}catch(e){}
   stopEdit();saving=false;form.inert=false;
   el.hidden=true;reset();source=null;homeTile=null;lock(false);
-  li.remove();render();emptyNote(plants.length?"":"No plants yet. Tap + to add your first one.");
+  li.remove();render();emptyNote(emptyText());
   if(history.state?.plant)history.back();
 }
 ask.addEventListener("click",e=>{if(e.target===ask)closeAsk()});
 const plantLabel=p=>{const fam=familyOf(p);return (p.label||fam.length<2)?fullName(p):fullName(p)+" "+chipName(p,fam.indexOf(p))};
-const propagateBtn=el.querySelector(".d-propagate"),mainBtn=el.querySelector(".d-main"),unfamBtn=el.querySelector(".d-unfam");
+const propagateBtn=el.querySelector(".d-propagate"),mainBtn=el.querySelector(".d-main"),unfamBtn=el.querySelector(".d-unfam"),archiveBtn=el.querySelector(".d-archive");
 propagateBtn.onclick=()=>{const p=source.plant;leaveEdit(()=>openPropagate(p))};
 // Diese Pflanze steht ab jetzt für die Familie in der Übersicht
 mainBtn.onclick=()=>familyWrite(async p=>{
@@ -1091,6 +1269,26 @@ mainBtn.onclick=()=>familyWrite(async p=>{
   if(old)await patch(old,{main:false});
   await patch(p,{main:true});
 });
+// Archive: the plant moves to the archive (or back); nothing is deleted
+archiveBtn.onclick=()=>{
+  if(busy||saving||!source)return;
+  if(source.plant.archived)return doArchive();
+  openAsk(["Archive plant?",plantLabel(source.plant)+" will only show up in the archive. You can unarchive it at any time.","Cancel","Archive"],doArchive);
+};
+async function doArchive(){
+  if(busy||saving||!source)return;
+  const li=source,plant=li.plant,to=!plant.archived;
+  const others=plants.filter(x=>x.family&&x.family===plant.family&&!x.archived&&x!==plant);
+  saving=true;refreshSave();form.inert=true;toast("");
+  try{await patch(plant,to?{archived:true}:{archived:false,main:!others.some(x=>x.main)})}
+  catch(e){saving=false;form.inert=false;refreshSave();toast("Saving didn't work. Please check your connection and try again.");return}
+  remember();
+  if(!reducedMotion())try{await el.animate([{opacity:1},{opacity:0}],{duration:200}).finished}catch(e){}
+  stopEdit();saving=false;form.inert=false;
+  el.hidden=true;reset();source=null;homeTile=null;lock(false);
+  render();emptyNote(emptyText());scrollTo(0,0);
+  if(history.state?.plant)history.back();
+};
 unfamBtn.onclick=()=>{
   if(saving)return;
   openAsk(["Detach from family?",plantLabel(source.plant)+" becomes a plant of its own and gets its own tile in the overview. No photos are deleted.","Keep in family","Detach"],
@@ -1158,11 +1356,14 @@ let taking=Promise.resolve();
 function take(files){
   const images=[...files];
   taking=taking.then(async()=>{
+    const base=pending.slice(),batch=[];
     for(const f of images){
       try{
         const [blob,{date,time}]=await Promise.all([shrink(f),takenOn(f)]);
         if(!editing())return;
-        pending.push({blob,date,time,url:URL.createObjectURL(blob)});photoList();
+        const item={blob,date,time,url:URL.createObjectURL(blob),up:"busy"};batch.push(item);startUpload(item);
+        batch.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+        pending=[...batch,...base];photoList();
       }catch(e){toast("One photo has a format this browser can't read. Please choose a JPEG or PNG.")}
     }
   });
@@ -1175,15 +1376,20 @@ function startAdd(){
   form.querySelector(".d-head").textContent="New photos";addMore.textContent="Add more";
   photoList();
 }
-el.querySelector(".d-addphoto").onclick=()=>{if(busy||saving)return;addFlow=true;file.click()};
 file.onchange=()=>{
   const adding=addFlow&&!editing()&&file.files.length>0;addFlow=false;
   if(adding)startAdd();
   take(file.files);file.value="";
 };
+const mask=document.createElement("div");mask.className="d-dropmask";mask.setAttribute("aria-hidden","true");mask.innerHTML="<div>Drop photos here to upload</div>";el.append(mask);
+let dragDepth=0;
+const isFiles=e=>e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes("Files");
+const endDrag=()=>{dragDepth=0;el.classList.remove("dragging");dropZone.classList.remove("over")};
+el.addEventListener("dragenter",e=>{if(!isFiles(e))return;e.preventDefault();dragDepth++;if(editing()&&!saving)el.classList.add("dragging")});
 el.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("over")});
-el.addEventListener("dragleave",()=>dropZone.classList.remove("over"));
-el.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove("over");if(editing()&&!saving)take(e.dataTransfer.files)});
+el.addEventListener("dragleave",e=>{if(!isFiles(e))return;dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)endDrag()});
+el.addEventListener("drop",e=>{e.preventDefault();const ok=editing()&&!saving;endDrag();if(ok)take(e.dataTransfer.files)});
+addEventListener("dragend",endDrag);
 
 /* ---------- opening and closing ---------- */
 // image and info are one card that grows out of the tile and shrinks back into it
@@ -1251,7 +1457,7 @@ function openNew(){
   creating=true;pending=[];gone=new Set();newDates=new Map();draftFolder=null;propagateFrom=null;
   setOrigin("bought");lockName(false);setFields("","","","");
   heading.textContent="New plant";
-  form.querySelector(".d-actions").before(photosTitle,rows,addMore);photoArea.append(dropZone);
+  form.querySelector(".d-actions").before(photosTitle,addMore,rows);photoArea.append(dropZone);
   el.classList.add("creating");info.classList.add("editing");el.setAttribute("aria-label","New plant");
   el.hidden=false;scroller.scrollTop=0;info.scrollTop=0;
   photoList();check();before=state();lock(true);
@@ -1264,7 +1470,7 @@ function openPropagate(plant){
   setOrigin("propagated");lockName(true);
   setFields(plant.genus,plant.species,"",iso(Date.now()));
   heading.textContent="New propagation";el.setAttribute("aria-label","New propagation");
-  form.querySelector(".d-actions").before(photosTitle,rows,addMore);photoArea.append(dropZone);
+  form.querySelector(".d-actions").before(photosTitle,addMore,rows);photoArea.append(dropZone);
   el.classList.add("creating");info.classList.add("editing");info.scrollTop=0;scroller.scrollTop=0;
   photoList();check();before=state();
 }
@@ -1291,7 +1497,201 @@ addEventListener("popstate",()=>{
   if(propagateFrom){try{history.pushState({plant:1},"")}catch(e){}closeNew();return}
   creating?closeNew():closeDetail();
 });
-addEventListener("keydown",e=>{if(e.key==="Escape"&&(source||creating)){if(!ask.hidden)closeAsk();else closeBtn.onclick()}});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!bask.hidden){closeBask();return}if(source||creating){if(!ask.hidden)closeAsk();else closeBtn.onclick()}});
+
+/* ---------- edit several plants at once ---------- */
+const bedit=q(".bedit"),bbar=q(".bbar"),blist=q(".batch-list"),bask=q(".b-confirm");
+const picked=new Set();let batchBusy=false;
+const tick='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2.5 8.5l3.8 3.8L13.5 4"/></svg>';
+const rowWatch=new IntersectionObserver(found=>found.forEach(f=>{
+  if(!f.isIntersecting)return;
+  const li=f.target,img=li.querySelector("img"),cover=newestFirst(li.plant.photos)[0];
+  if(cover)showImage(img,pathOf(li.plant,cover),"thumb");
+  rowWatch.unobserve(li);
+}),{rootMargin:"600px"});
+// all plants, belonging together: a family stays in one block
+function batchGroups(){
+  const fams=new Map(),groups=[];
+  for(const p of plants){
+    if(p.family){let g=fams.get(p.family);if(!g){g={members:[]};fams.set(p.family,g);groups.push(g)}g.members.push(p)}
+    else groups.push({members:[p]});
+  }
+  for(const g of groups){
+    g.members.sort(byNo);
+    const main=g.members.find(p=>p.main&&!p.archived)||g.members.find(p=>!p.archived)||g.members[0];
+    g.key={plant:{...main,famUpdated:g.members.map(p=>p.updated||"").sort().pop()}};
+  }
+  return groups;
+}
+let showArch=false;
+q(".b-showarch input").onchange=e=>{showArch=e.target.checked;renderBatch()};
+function renderBatch(){
+  document.body.classList.remove("archive");archHead.hidden=true;
+  const shown=plants.filter(p=>showArch||!p.archived),count={};shown.forEach(p=>count[p.genus]=(count[p.genus]||0)+1);
+  if(!count[genusFilter])genusFilter="";
+  const text=g=>{const n=document.createElement("small");n.textContent="("+(g?count[g]:shown.length)+")";return [(g||"All plants")+" ",n]};
+  filter.replaceChildren(...text(genusFilter));fit(filter);fbtn.toggleAttribute("data-active",genusFilter!=="");
+  menu.replaceChildren(...["",...Object.keys(count).sort()].map(g=>{
+    const b=document.createElement("button");b.type="button";b.value=g;b.append(...text(g));b.setAttribute("aria-pressed",g===genusFilter);
+    b.onclick=e=>{e.stopPropagation();genusFilter=g;renderBatch();show(filter,menu,false);closePanel();scrollTo(0,0);filter.focus()};
+    return b;
+  }));
+  [...picked].forEach(d=>{if(!plants.some(p=>p.dir===d))picked.delete(d)});
+  const groups=batchGroups().filter(g=>genusFilter===""||g.key.plant.genus===genusFilter).sort((a,b)=>sorts[order][1](a.key,b.key));
+  const rows=[];
+  for(const g of groups){
+    const fam=g.members.length>1,vis=g.members.filter(p=>showArch||!p.archived);
+    if(!vis.length)continue;
+    if(fam)rows.push(famHead(vis));
+    const last=g.members.lastIndexOf(vis[vis.length-1]);
+    g.members.forEach((p,i)=>{if(vis.includes(p))rows.push(batchRow(p,fam,i,last+1,i))});
+  }
+  if(!rows.length){const li=document.createElement("li");li.className="b-empty";
+    li.textContent=!plants.length?"No plants yet.":(!showArch&&plants.some(p=>p.archived&&(genusFilter===""||p.genus===genusFilter)))?"No plants to show. Tick \u201CShow archived\u201D to see archived plants.":"No plants to show.";rows.push(li)}
+  blist.replaceChildren(...rows);
+  updateBar();
+}
+function famHead(members){
+  const li=document.createElement("li"),box=document.createElement("i"),b=document.createElement("b");
+  li.members=members;li.className="fam-head";li.tabIndex=0;li.setAttribute("role","checkbox");
+  box.className="b-check";box.setAttribute("aria-hidden","true");box.innerHTML=tick;
+  b.textContent=fullName(members[0]);
+  li.append(box,b);li.setAttribute("aria-label",fullName(members[0])+", "+members.length+" plants");
+  const flip=()=>{if(batchBusy)return;const all=members.every(m=>picked.has(m.dir));members.forEach(m=>all?picked.delete(m.dir):picked.add(m.dir));syncRows();updateBar()};
+  li.onclick=flip;
+  li.onkeydown=e=>{if(e.target===li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();flip()}};
+  return li;
+}
+function syncRows(){
+  for(const li of blist.children){
+    if(li.members)li.setAttribute("aria-checked",li.members.every(m=>picked.has(m.dir)));
+    else if(li.plant)li.setAttribute("aria-checked",picked.has(li.plant.dir));
+  }
+}
+function batchRow(p,fam,i,n){
+  const li=document.createElement("li"),img=document.createElement("img"),box=document.createElement("i"),span=document.createElement("span"),b=document.createElement("b");
+  li.plant=p;li.tabIndex=0;li.setAttribute("role","checkbox");li.setAttribute("aria-checked",picked.has(p.dir));
+  li.classList.toggle("archived",!!p.archived);
+  box.className="b-check";box.setAttribute("aria-hidden","true");box.innerHTML=tick;
+  img.alt="";img.src=BLANK;
+  b.textContent=fam?chipName(p,i):p.genus+" "+p.species;span.append(b);
+  const chip=fam?"":p.label;
+  if(chip){const em=document.createElement("em");em.textContent=chip;span.append(em)}
+  if(p.archived){const em=document.createElement("em");em.className="arch-tag";em.textContent="archived";span.append(em)}
+  li.append(box,img,span);
+  if(fam){
+    li.classList.add("fam-row");if(i===0)li.classList.add("fam-first");if(i===n-1)li.classList.add("fam-last");
+    const d=document.createElement("button");d.type="button";d.className="b-detach";d.textContent="Detach from family";
+    d.onclick=e=>{e.stopPropagation();detachRow(p)};li.append(d);
+  }
+  li.setAttribute("aria-label",fullName(p)+(p.archived?", archived":""));
+  const flip=()=>{if(batchBusy)return;const d=p.dir;picked.has(d)?picked.delete(d):picked.add(d);syncRows();updateBar()};
+  li.onclick=flip;
+  li.onkeydown=e=>{if(e.target===li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();flip()}};
+  rowWatch.observe(li);
+  return li;
+}
+const pickedPlants=()=>[...blist.children].filter(li=>li.plant&&picked.has(li.plant.dir)).map(li=>li.plant);
+function updateBar(){
+  syncRows();
+  const sel=pickedPlants(),n=sel.length;
+  bbar.hidden=!batchMode||!n;
+  bbar.querySelector(".bn strong").textContent=String(n);
+  bbar.querySelector(".bn em").textContent=n===1?" plant selected:":" plants selected:";
+  bbar.querySelector(".b-archive").disabled=batchBusy||!sel.some(p=>!p.archived);
+  bbar.querySelector(".b-unarchive").disabled=batchBusy||!sel.some(p=>p.archived);
+  bbar.querySelector(".b-merge").disabled=batchBusy||n<2||new Set(sel.map(p=>(p.genus+" "+p.species).trim().toLowerCase())).size>1;
+  bbar.querySelector(".b-delete").disabled=batchBusy||!n;
+  bbar.querySelector(".b-clear").disabled=batchBusy;
+}
+function enterBatch(){
+  if(busy||source||creating||batchMode)return;
+  batchMode=true;document.body.classList.add("batchmode");bedit.setAttribute("aria-pressed","true");bedit.setAttribute("aria-label","Done");
+  blist.hidden=false;closeMenus();closePanel();renderBatch();scrollTo(0,0);
+}
+function exitBatch(){
+  if(!batchMode||batchBusy)return;
+  batchMode=false;showArch=false;q(".b-showarch input").checked=false;picked.clear();document.body.classList.remove("batchmode");bedit.setAttribute("aria-pressed","false");bedit.setAttribute("aria-label","Edit several plants");
+  blist.hidden=true;blist.replaceChildren();bbar.hidden=true;closeMenus();closePanel();
+  render();scrollTo(0,0);
+}
+bedit.onclick=()=>batchMode?exitBatch():enterBatch();
+bbar.querySelector(".b-clear").onclick=()=>{picked.clear();[...blist.children].forEach(li=>li.setAttribute("aria-checked","false"));updateBar()};
+// run a series of changes, then show the result
+async function batchJob(job,failText){
+  batchBusy=true;updateBar();toast("");
+  try{await job()}catch(e){toast(failText)}
+  batchBusy=false;remember();render();updateBar();
+}
+const afterNow=f=>f();
+bbar.querySelector(".b-archive").onclick=()=>{
+  const n=pickedPlants().filter(p=>!p.archived).length;if(!n||batchBusy)return;
+  askFirst(n===1?"Archive plant?":"Archive "+n+" plants?",(n===1?"It":"They")+" will only show up in the archive. You can unarchive "+(n===1?"it":"them")+" at any time.","Archive","Cancel",()=>batchJob(async()=>{
+    for(const p of pickedPlants())if(!p.archived)await patch(p,{archived:true});
+  },"Archiving didn't work. Please check your connection and try again."));
+};
+bbar.querySelector(".b-unarchive").onclick=()=>batchJob(async()=>{
+  for(const p of pickedPlants()){
+    if(!p.archived)continue;
+    const others=plants.filter(x=>x.family&&x.family===p.family&&!x.archived&&x.dir!==p.dir);
+    await patch(p,{archived:false,main:!others.some(x=>x.main)});
+  }
+},"Saving didn't work. Please check your connection and try again.");
+// merge: the chosen plants become one family (the family of the first one that has one)
+bbar.querySelector(".b-merge").onclick=()=>{
+  const n=pickedPlants().length;if(n<2||batchBusy||bbar.querySelector(".b-merge").disabled)return;
+  askFirst("Merge into one family?","These "+n+" plants will become one family. Plants that are already in another family leave it.","Merge","Cancel",doMerge);
+};
+const doMerge=()=>batchJob(async()=>{
+  const sel=pickedPlants(),fam=sel.find(p=>p.family)?.family||newFamily(),fresh=!plants.some(p=>p.family===fam);
+  let no=Math.max(0,...plants.filter(p=>p.family===fam).map(p=>+p.no||0));
+  const mainDone={};
+  for(const p of sel){
+    if(p.family===fam)continue;
+    no++;
+    const key=p.archived?"a":"n",main=fresh&&!mainDone[key];
+    if(main)mainDone[key]=1;
+    await patch(p,{family:fam,no,main});
+  }
+},"Merging didn't work. Please check your connection and try again.");
+function askFirst(title,text,go,keep,fn){
+  bask.querySelector("h2").textContent=title;bask.querySelector("p").textContent=text;
+  bask.querySelector(".b-go").textContent=go;bask.querySelector(".b-keep").textContent=keep;
+  afterAsk=fn;bask.hidden=false;rest.forEach(n=>n.inert=true);bask.querySelector(".b-keep").focus({preventScroll:true});
+}
+function detachRow(p){
+  if(batchBusy)return;
+  askFirst("Detach from family?",fullName(p)+" becomes a plant of its own and gets its own entry in the overview. No photos are deleted.","Detach","Keep in family",()=>doDetach(p));
+}
+async function doDetach(p){
+  await batchJob(()=>patch(p,{family:"",no:0,main:true}),"Saving didn't work. Please check your connection and try again.");
+}
+// delete: always ask first
+let afterAsk=null;
+const closeBask=()=>{bask.hidden=true;afterAsk=null;rest.forEach(n=>n.inert=false)};
+bask.querySelector(".b-keep").onclick=closeBask;
+bask.addEventListener("click",e=>{if(e.target===bask)closeBask()});
+bask.querySelector(".b-go").onclick=()=>{const go=afterAsk;closeBask();if(go)go()};
+bbar.querySelector(".b-delete").onclick=()=>{
+  const sel=pickedPlants();if(!sel.length||batchBusy)return;
+  const names=sel.length<=3?sel.map(plantLabel).join(", "):sel.length+" plants";
+  bask.querySelector("h2").textContent=sel.length===1?"Delete plant?":"Delete "+sel.length+" plants?";
+  bask.querySelector("p").textContent=names+(sel.length===1?" and all its photos will be deleted.":" and all their photos will be deleted.")+" This can\u2019t be undone.";
+  bask.querySelector(".b-go").textContent=sel.length===1?"Delete plant":"Delete "+sel.length+" plants";
+  bask.querySelector(".b-keep").textContent=sel.length===1?"Keep it":"Keep them";
+  afterAsk=()=>batchJob(async()=>{
+    for(const p of sel){
+      try{await rpc("files/delete_v2",{path:"/plants/"+p.dir})}
+      catch(e){if(!(e.status===409&&e.message.includes("not_found")))throw e}
+      plants=plants.filter(x=>x.dir!==p.dir);picked.delete(p.dir);
+      try{
+        const cache=await caches.open("ppplants-images");
+        for(const photo of p.photos)for(const kind of ["thumb","full"])await cache.delete(location.origin+"/__images/"+kind+encodeURI(pathOf(p,photo)));
+      }catch(e){}
+    }
+  },"Deleting didn't work. Please check your connection and try again.");
+  bask.hidden=false;rest.forEach(n=>n.inert=true);bask.querySelector(".b-keep").focus({preventScroll:true});
+};
 
 /* ---------- sign in ---------- */
 const login=q(".login");
