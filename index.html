@@ -32,7 +32,7 @@ em{background:#fff;color:#171717}
 @media(hover:hover){@container (min-width:150px){li:hover span{display:block}}}
 img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#EAEAEA;border:0;outline:0}
 @media(hover:hover){.add:hover{background:#333333;border-color:#333333}}
-.add{position:fixed;z-index:3;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#171717;color:#fff;transition:background-color .15s,color .15s;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.add{position:fixed;z-index:3;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#171717;color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 li[hidden]{display:none!important}
 li.arch-tile{display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;column-gap:4px;padding:8px;aspect-ratio:3/4;border:0;background:#f1f1f1;color:#767676;font-size:14px;font-weight:400;text-align:center}
 li.arch-tile strong{font-weight:400}
@@ -128,7 +128,7 @@ ul.list{max-width:900px}
 .d-shot[aria-pressed="true"]{font-weight:700}
 .d-close{position:absolute;z-index:1;top:8px;right:8px;width:44px;height:44px;padding:0;border:0;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer}
 @media(hover:hover){.d-btn:not(:disabled):hover,.d-close:hover{background:#f1f1f1}}
-.d-btn.d-add{margin-top:4px;background:#171717;color:#fff;transition:background-color .15s}
+.d-btn.d-add{margin-top:4px;background:#171717;color:#fff}
 @media(hover:hover){.d-btn.d-add:not(:disabled):hover{background:#333333;border-color:#333333}}
 /* editing */
 .d-info>form{display:none}
@@ -254,7 +254,7 @@ main li span b{position:relative;z-index:1}
 .detail.creating .d-link,.detail.creating .d-propagate{display:none}
 .arch-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 16px;font-size:14px}
 .arch-head[hidden]{display:none}
-.arch-head button{padding:8px 0;border:0;background:none;color:#171717;font:inherit;font-weight:700;cursor:pointer}
+.arch-head button{display:inline-flex;align-items:center;gap:6px;padding:8px 0;border:0;background:none;color:#171717;font:inherit;font-weight:700;cursor:pointer}
 .arch-head{padding:12px 0;max-width:min(1100px,calc(100% - 16px));margin:0 auto}
 main:has(>ul.list:not(.batch-list)) .arch-head{max-width:min(900px,calc(100% - 16px))}
 main:has(>ul.big) .arch-head{max-width:calc(100% - 16px)}
@@ -300,13 +300,13 @@ ul.big .gal{display:block}
 .b-confirm{color:#171717}
 .b-confirm .d-ask .d-btn.b-go{margin-top:4px}
 .b-confirm button:focus-visible{outline:3px solid #EAEAEA;outline-offset:0}
-.bedit{position:fixed;z-index:3;right:calc(76px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
+.bedit{position:fixed;z-index:3;right:calc(76px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border:1px solid #171717;border-radius:50%;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media(hover:hover){.bedit:hover{background:#f1f1f1}.batchmode .bedit:hover{background:#333333}}
 .bedit .i-done,.batchmode .bedit .i-edit{display:none}
 .batchmode .bedit .i-done{display:block}
 .batchmode .bedit{background:#171717;color:#fff;right:calc(16px + env(safe-area-inset-right))}
 .batchmode .add{display:none}
-.batchmode main>ul:not(.batch-list),.batchmode .arch-head,.batchmode .empty-note,.batchmode .bar>.group:not(.filters){display:none}
+.batchmode main>ul:not(.batch-list),.batchmode .arch-head:not(.b-head),.batchmode .empty-note,.batchmode .bar>.group:not(.filters){display:none}
 .batch-list[hidden]{display:none}
 .batch-list{padding-bottom:160px}
 ul.batch-list li{gap:12px;padding:0 8px 0 0}
@@ -338,10 +338,81 @@ ul.batch-list li.b-empty{display:block;height:auto;aspect-ratio:auto;padding:16p
 @media(max-width:699px){.bbar{bottom:calc(84px + env(safe-area-inset-bottom));padding-left:12px}.bbar button{padding:0 8px}.bbar .bn em{display:none}.bbar .bn{margin-right:6px;font-weight:700}}
 .batchmode .fbtn{margin-left:auto}
 @media(max-width:559px){.b-detach{height:26px;padding:0 6px;font-size:11px}ul.batch-list li{gap:8px;padding:0 4px 0 0}.b-check{margin-left:8px}ul.batch-list li.fam-row{margin-left:17px}}
+
+/* ---------- menu: burger top left, panel from the left ---------- */
+.burger{order:-1;margin-right:auto;width:44px;height:44px;padding:0;border:1px solid #171717;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.burger:hover{background:#f1f1f1}}
+/* phones: the view toggle sits in the middle between the menu and filter buttons */
+@media(max-width:559.98px){.burger{margin-right:0}.bar>.group:not(.filters){margin:0 auto}}
+.side{position:fixed;inset:0;z-index:6;background:rgba(23,23,23,.8);cursor:pointer}
+.side[hidden]{display:none}
+.side-panel{position:absolute;top:0;bottom:0;left:0;width:min(320px,calc(100vw - 56px));display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));background:#fff;color:#171717;cursor:auto;overflow:auto;overscroll-behavior:contain}
+.side-close{position:fixed;z-index:1;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));width:44px;height:44px;padding:0;border:1px solid #171717;background:#fff;color:#171717;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.side-close:hover{background:#f1f1f1}}
+.side-items{display:flex;flex-direction:column;margin-top:60px;border-top:1px solid #171717}
+.side-items button{display:block;width:100%;height:52px;padding:0 8px;border:0;border-bottom:1px solid #171717;background:#fff;color:#171717;text-align:left;font-size:14px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.side-items button[hidden]{display:none}
+.side-items small{font-size:inherit;font-weight:400;opacity:.8}
+@media(hover:hover){.side-items button:hover{background:#f1f1f1}}
+.side-items button:focus-visible,.side-close:focus-visible{outline:2px solid #171717;outline-offset:-4px}
+.side-add{flex:none;margin-top:auto;height:52px;padding:0 16px;border:0;background:#171717;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.side-add:hover{background:#333333}}
+.side-add:focus-visible{outline:2px solid #171717;outline-offset:3px}
+/* batch edit only through the menu; the round button stays only as "done" */
+.bedit{display:none}.batchmode .bedit{display:grid}
+/* phones: adding a plant only through the menu */
+@media(max-width:559.98px){.add{display:none}}
+
+
+/* phones: filter and sort in a panel from the right, built like the menu */
+.rside .side-panel{left:auto;right:0;padding-left:8px;padding-right:calc(8px + env(safe-area-inset-right))}
+.side-items .filter,.side-items .sort{width:100%!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-items .menu{position:static;min-width:0;max-height:none;overflow:visible;border:0;border-bottom:1px solid #171717}
+.side-items .menu button{height:44px;padding:0 8px 0 24px;border:0;font-weight:400}
+.side-items .menu button+button{border-top:0}
+.side-items .menu button[aria-pressed="true"]{background:#171717;color:#fff}
+
+/* batch edit: its own area with a title, without the menu and the round X */
+.arch-head.b-head{display:none}
+.batchmode .arch-head.b-head{display:flex}
+main .arch-head.b-head{max-width:min(900px,calc(100% - 16px))!important}
+.batchmode .burger,.batchmode .bedit{display:none}
+.b-showarch{padding-top:0}
+@media(max-width:699px){.bbar{bottom:calc(16px + env(safe-area-inset-bottom))}}
+
+/* phones: the panel says what the two buttons are for */
+.side-items .filter::before{content:"Show: ";font-weight:400}
+.side-items .sort::before{content:"Sort by: ";font-weight:400}
+
+/* list view: name and labels never break inside; the whole group wraps onto more lines instead */
+ul.list span{flex-wrap:wrap;row-gap:4px;padding:6px 0}
+ul.list span>em{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* the name breaks only when it does not fit on a line by itself */
+ul.list span>b{flex:0 1 auto}
+
+/* batch edit: done button top right; filter and sort as plain text in the row above the list */
+.b-done{display:none;height:44px;padding:0 16px;border:0;background:#171717;color:#fff;font-size:14px;font-weight:700;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.b-done:hover{background:#333333}}
+.b-done:focus-visible{outline:2px solid #171717;outline-offset:3px}
+.batchmode .b-done{display:block;margin-left:auto}
+.batchmode .fbtn,.batchmode .bar .filters{display:none}
+.b-tools{display:none;position:relative;flex-wrap:wrap;align-items:center;gap:4px 20px;max-width:min(900px,calc(100% - 16px));margin:0 auto;padding:0 0 12px}
+.batchmode .b-tools{display:flex}
+.b-tools .b-showarch{margin:0 0 0 auto;padding:0;max-width:none}
+.b-tools .filter,.b-tools .sort{display:inline-block;width:auto!important;height:32px;padding:0;border:0;background:none;color:#171717;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+@media(hover:hover){.b-tools .filter:hover,.b-tools .sort:hover{background:none}}
+.b-tools .filter::before{content:"Show: ";font-weight:400}
+.b-tools .sort::before{content:"Sort by: ";font-weight:400}
+.b-tools .filter::after,.b-tools .sort::after{content:"";display:inline-block;vertical-align:middle;width:6px;height:6px;margin:-5px 2px 0 9px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.b-tools .filter[aria-expanded="true"]::after,.b-tools .sort[aria-expanded="true"]::after{margin-top:2px;transform:rotate(225deg)}
+.b-tools small{font-size:inherit;font-weight:400;opacity:.8}
+.b-tools .menu{top:100%;z-index:3}
+.b-tools .filter:focus-visible,.b-tools .sort:focus-visible{outline:2px solid #171717;outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="bar">
+<button class="burger" type="button" aria-expanded="false" aria-controls="side" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h16v2h-16zM0 7h16v2h-16zM0 12h16v2h-16z"/></svg></button>
 <div class="group">
 <button class="view" type="button" data-view="big" aria-pressed="false" aria-label="Large view"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h16v16h-16z"/></svg></button>
 <button class="view" type="button" data-view="small" aria-pressed="true" aria-label="Small grid"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h4v4h-4zM6 0h4v4h-4zM12 0h4v4h-4zM0 6h4v4h-4zM6 6h4v4h-4zM12 6h4v4h-4zM0 12h4v4h-4zM6 12h4v4h-4zM12 12h4v4h-4z"/></svg></button>
@@ -352,18 +423,36 @@ ul.batch-list li.b-empty{display:block;height:auto;aspect-ratio:auto;padding:16p
 <button class="sort" type="button" aria-expanded="false" aria-controls="sortmenu">Recently updated</button>
 </div>
 <button class="fbtn" type="button" aria-expanded="false" aria-label="Filter and sort"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h16v2h-16zM3 7h10v2h-10zM6 11h4v2h-4z"/></svg></button>
+<button class="b-done" type="button">Done editing</button>
 <div class="menu" id="menu" hidden></div>
 <div class="menu" id="sortmenu" hidden></div>
 </div>
 <main>
-<div class="arch-head" hidden><button type="button">↩ Back to plants</button><b>Archive</b></div>
+<div class="arch-head" hidden><button type="button"><svg class="i-back" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13.5 2v4.5a3 3 0 0 1-3 3H3"/><path d="M6.5 5.5L2.5 9.5l4 4"/></svg>Back to plants</button><b>Archive</b></div>
 <ul></ul>
 <p class="empty-note" role="status" hidden></p>
-<label class="b-showarch"><input type="checkbox">Show archived</label>
+<div class="arch-head b-head"><b>Batch edit</b></div>
+<div class="b-tools"><label class="b-showarch"><input type="checkbox">Show archived</label></div>
 <ul class="list batch-list" hidden></ul>
 </main>
+<div class="side" id="side" hidden>
+<button class="side-close" type="button" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+<div class="side-panel" role="dialog" aria-modal="true" aria-label="Menu">
+<nav class="side-items">
+<button class="side-arch" type="button"></button>
+<button class="side-batch" type="button">Batch edit</button>
+</nav>
+<button class="side-add" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 0h2v7h7v2H9v7H7V9H0V7h7z"/></svg>Add plant</button>
+</div>
+</div>
+<div class="side rside" id="rside" hidden>
+<button class="side-close" type="button" aria-label="Close filter and sort"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+<div class="side-panel" role="dialog" aria-modal="true" aria-label="Filter and sort">
+<nav class="side-items"></nav>
+</div>
+</div>
 <button class="add" type="button" aria-label="Add new plant"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 0h2v7h7v2H9v7H7V9H0V7h7z"/></svg></button>
-<button class="bedit" type="button" aria-label="Edit several plants" aria-pressed="false"><svg class="i-edit" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14v-3.5l9-9 3.5 3.5-9 9zM9.5 3l3.5 3.5"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+<button class="bedit" type="button" aria-label="Batch edit" aria-pressed="false"><svg class="i-edit" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14v-3.5l9-9 3.5 3.5-9 9zM9.5 3l3.5 3.5"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
 <div class="bbar" role="toolbar" aria-label="Selected plants" hidden>
 <div class="bn"><strong></strong><em> plants selected:</em></div>
 <button type="button" class="b-archive">Archive</button>
@@ -661,10 +750,13 @@ function setView(v){
 views.forEach(b=>b.onclick=()=>setView(b.dataset.view));
 function show(btn,m,open){
   m.hidden=!open;btn.setAttribute("aria-expanded",open);
+  if(m.closest(".rside")){m.removeAttribute("style");return}
   if(!open)return;
   // left aligned below its button, but never past the right edge
-  const br=bar.getBoundingClientRect(),r=btn.getBoundingClientRect(),border=btn===filter?1:0;
+  const br=(m.offsetParent||bar).getBoundingClientRect(),r=btn.getBoundingClientRect(),border=btn===filter&&!m.closest(".b-tools")?1:0;
   m.style.right="auto";
+  // batch edit: the list sits right under the text, not under the whole row
+  m.style.top=m.closest(".b-tools")?Math.round(r.bottom-br.top-2)+"px":"";
   // phones (filter icon button visible): the flyout is exactly as wide as its button
   const phone=getComputedStyle(fbtn).display!=="none";
   m.style.boxSizing=phone?"border-box":"";m.style.minWidth=phone?"0":"";m.style.width=phone?Math.round(r.width)+"px":"";
@@ -673,8 +765,45 @@ function show(btn,m,open){
 const closeMenus=()=>{show(filter,menu,false);show(sort,sortmenu,false)};
 // phones: the square filter button shows or hides the filter and sort buttons
 const fbtn=q(".fbtn"),archHead=q(".arch-head");
-const closePanel=()=>{bar.classList.remove("open");fbtn.setAttribute("aria-expanded","false")};
-fbtn.onclick=e=>{e.stopPropagation();const open=!bar.classList.contains("open");closeMenus();bar.classList.toggle("open",open);fbtn.setAttribute("aria-expanded",open)};
+// phones: filter and sort live in a panel from the right; the X sits exactly on the filter button
+const rside=document.querySelector(".rside"),rPanel=rside.querySelector(".side-panel"),rItems=rside.querySelector(".side-items"),rX=rside.querySelector(".side-close");
+const rRest=()=>[document.querySelector("main"),bar,document.querySelector(".add"),document.querySelector(".bedit"),document.querySelector(".bbar")];
+const rCalm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+let rBusy=false;
+function placeRX(){const r=fbtn.getBoundingClientRect();rX.style.left=r.left+"px";rX.style.top=r.top+"px"}
+function openRSide(){
+  if(!rside.hidden||rBusy)return;
+  closeMenus();
+  rItems.append(filter,menu,sort,sortmenu);
+  rside.hidden=false;placeRX();fbtn.setAttribute("aria-expanded","true");
+  document.documentElement.classList.add("locked");rRest().forEach(n=>n.inert=true);
+  if(!rCalm()){
+    rPanel.animate([{transform:"translateX(100%)"},{transform:"translateX(0)"}],{duration:260,easing:"cubic-bezier(.2,.7,.2,1)"});
+    rside.animate([{backgroundColor:"rgba(23,23,23,0)"},{backgroundColor:"rgba(23,23,23,.8)"}],{duration:260});
+  }
+  filter.focus({preventScroll:true});
+}
+async function closeRSide(back=true){
+  if(rside.hidden||rBusy)return;
+  if(back&&!rCalm()){
+    rBusy=true;
+    const a=rPanel.animate([{transform:"translateX(0)"},{transform:"translateX(100%)"}],{duration:200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+    const b=rside.animate([{backgroundColor:"rgba(23,23,23,.8)"},{backgroundColor:"rgba(23,23,23,0)"}],{duration:200,fill:"forwards"});
+    try{await Promise.all([a.finished,b.finished])}catch(e){}
+    rBusy=false;
+  }
+  rside.hidden=true;rside.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  closeMenus();
+  bar.querySelector(".filters").append(filter,sort);bar.append(menu,sortmenu);fit(filter);fit(sort);
+  fbtn.setAttribute("aria-expanded","false");
+  document.documentElement.classList.remove("locked");rRest().forEach(n=>n.inert=false);
+  if(back)fbtn.focus({preventScroll:true});
+}
+rX.onclick=()=>closeRSide();
+rside.addEventListener("click",e=>{if(e.target===rside)closeRSide()});
+addEventListener("resize",()=>{if(rside.hidden)return;if(getComputedStyle(fbtn).display==="none")closeRSide(false);else placeRX()});
+const closePanel=()=>closeRSide();
+fbtn.onclick=e=>{e.stopPropagation();openRSide()};
 // whole pixels keep the neighbouring icons sharp
 const fit=e=>{e.style.width="";if(e.offsetWidth)e.style.width=Math.ceil(e.getBoundingClientRect().width)+"px"};
 const sorts={
@@ -689,6 +818,55 @@ let emptyOk="";
 const enterArchive=()=>{archiveMode=true;emptyOk=genusFilter;renderFilter();scrollTo(0,0)};
 archTile.onclick=enterArchive;
 archTile.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enterArchive()}};
+// the menu: a panel from the left with the archive, batch editing and adding a plant
+const burger=q(".burger"),side=q(".side"),sidePanel=side.querySelector(".side-panel"),sideArchBtn=side.querySelector(".side-arch"),sideBatch=side.querySelector(".side-batch"),sideAdd=side.querySelector(".side-add");
+function sideArch(){
+  const n=plants.filter(p=>p.archived&&!p.member).length;
+  if(archiveMode){sideArchBtn.textContent="Back to plants";sideArchBtn.hidden=false;return}
+  const c=document.createElement("small");c.textContent="("+n+")";
+  sideArchBtn.replaceChildren("Archive ",c);sideArchBtn.hidden=!n;
+}
+let sideBusy=false;
+function openSide(){
+  if(!side.hidden||sideBusy)return;
+  closeMenus();closePanel();sideArch();
+  side.hidden=false;placeX();burger.setAttribute("aria-expanded","true");
+  document.documentElement.classList.add("locked");[q("main"),bar,q(".add"),q(".bedit"),q(".bbar")].forEach(n=>n.inert=true);
+  if(!reducedMotion()){
+    sidePanel.animate([{transform:"translateX(-100%)"},{transform:"translateX(0)"}],{duration:260,easing:"cubic-bezier(.2,.7,.2,1)"});
+    side.animate([{backgroundColor:"rgba(23,23,23,0)"},{backgroundColor:"rgba(23,23,23,.8)"}],{duration:260});
+  }
+  (sideArchBtn.hidden?sideBatch:sideArchBtn).focus({preventScroll:true});
+}
+async function closeSide(back=true){
+  if(side.hidden||sideBusy)return;
+  if(!reducedMotion()&&back){
+    sideBusy=true;
+    const a=sidePanel.animate([{transform:"translateX(0)"},{transform:"translateX(-100%)"}],{duration:200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+    const b=side.animate([{backgroundColor:"rgba(23,23,23,.8)"},{backgroundColor:"rgba(23,23,23,0)"}],{duration:200,fill:"forwards"});
+    try{await Promise.all([a.finished,b.finished])}catch(e){}
+    sideBusy=false;
+  }
+  side.hidden=true;side.getAnimations({subtree:true}).forEach(a=>a.cancel());burger.setAttribute("aria-expanded","false");
+  document.documentElement.classList.remove("locked");[q("main"),bar,q(".add"),q(".bedit"),q(".bbar")].forEach(n=>n.inert=false);
+  if(back)burger.focus({preventScroll:true});
+}
+burger.onclick=e=>{e.stopPropagation();openSide()};
+// the X sits exactly where the burger is: the frame stays, only the icon changes
+const sideX=side.querySelector(".side-close");
+function placeX(){const r=burger.getBoundingClientRect();sideX.style.left=r.left+"px";sideX.style.top=r.top+"px"}
+addEventListener("resize",()=>{if(!side.hidden)placeX()});
+side.querySelector(".side-close").onclick=()=>closeSide();
+side.addEventListener("click",e=>{if(e.target===side)closeSide()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!side.hidden){e.stopImmediatePropagation();closeSide()}},true);
+sideArchBtn.onclick=()=>{
+  closeSide(false);
+  if(batchMode)exitBatch();
+  if(archiveMode)archiveMode=false;else{archiveMode=true;emptyOk=genusFilter}
+  renderFilter();scrollTo(0,0);burger.focus({preventScroll:true});
+};
+sideBatch.onclick=()=>{closeSide(false);batchMode?exitBatch():enterBatch();(batchMode?q(".b-done"):burger).focus({preventScroll:true})};
+sideAdd.onclick=()=>{closeSide(false);if(batchMode)exitBatch();openNew()};
 let order=sorts[store.get("pp_order")]?store.get("pp_order"):"updated",genusFilter="",archiveMode=false,batchMode=false;
 function sortBy(key){
   order=key;
@@ -727,21 +905,13 @@ function renderFilter(){
     b.onclick=e=>{e.stopPropagation();genusFilter=g;renderFilter();show(filter,menu,false);closePanel();scrollTo(0,0);filter.focus()};
     return b;
   }));
-  // the way to the archive and back: the last entry of this menu
-  const arch=all.filter(li=>!li.plant.member&&li.plant.archived),archived=genusFilter?arch.filter(li=>li.plant.genus===genusFilter).length:arch.length;
-  archTile.innerHTML="<strong>\u21AA Archive</strong> <small>("+archived+")</small>";archTile.hidden=archiveMode||!archived;
-  if(archiveMode||arch.length){
-    const b=document.createElement("button");b.type="button";b.className="sep";
-    if(archiveMode)b.textContent="\u21A9 Back to plants";else{const n=document.createElement("small");n.textContent="("+archived+")";b.append("\u21AA Archive"+(genusFilter?"d "+genusFilter:"")+" ",n)}
-    b.onclick=e=>{e.stopPropagation();if(archiveMode)archiveMode=false;else{archiveMode=true;emptyOk=genusFilter}renderFilter();show(filter,menu,false);closePanel();scrollTo(0,0);filter.focus()};
-    menu.append(b);
-  }
+  archTile.hidden=true;sideArch();
   if(plants.length)emptyNote(emptyText());
 }
 archHead.querySelector("button").onclick=()=>{archiveMode=false;renderFilter();scrollTo(0,0)};
 filter.onclick=()=>{const open=menu.hidden;closeMenus();show(filter,menu,open)};
 sort.onclick=()=>{const open=sortmenu.hidden;closeMenus();show(sort,sortmenu,open)};
-addEventListener("click",e=>{if(!e.target.closest(".bar")){closeMenus();closePanel()}});
+addEventListener("click",e=>{if(!e.target.closest(".bar,.rside,.b-tools")){closeMenus();closePanel()}});
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenus();closePanel()}});
 
 const watcher=new IntersectionObserver(found=>found.forEach(f=>{
@@ -844,7 +1014,7 @@ function render(){
 function emptyNote(text){note.textContent=text;note.hidden=!text}
 function emptyText(){
   if(plants.some(p=>!!p.archived===archiveMode&&(!archiveMode||!genusFilter||p.genus===genusFilter)))return "";
-  return archiveMode?(genusFilter?"No archived "+genusFilter+" plants.":"Nothing archived yet."):plants.length?"All your plants are archived.":"No plants yet. Tap + to add your first one.";
+  return archiveMode?(genusFilter?"No archived "+genusFilter+" plants.":"Nothing archived yet."):plants.length?"All your plants are archived.":"No plants yet. Add your first one from the menu.";
 }
 
 let syncing=false;
@@ -1393,7 +1563,7 @@ addEventListener("dragend",endDrag);
 /* ---------- opening and closing ---------- */
 // image and info are one card that grows out of the tile and shrinks back into it
 async function morph(tileRect,opening,scrolled=0){
-  if(reducedMotion())return;
+  if(reducedMotion()||(!opening&&quickClose))return;
   const P=panel.getBoundingClientRect(),I=photoArea.getBoundingClientRect(),infoWidth=info.getBoundingClientRect().width;
   const box=r=>({left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
   const size=r=>({width:r.width+"px",height:r.height+"px"});
@@ -1441,7 +1611,7 @@ async function closeDetail(){
   const to=homeTile.firstChild.getBoundingClientRect(),scrolled=scroller.scrollTop;
   scroller.scrollTop=0;
   await morph(to,false,scrolled);
-  el.hidden=true;reset();lock(false);
+  el.hidden=true;reset();el.style.backgroundColor="";quickClose=false;lock(false);
   homeTile.focus({preventScroll:true});source=homeTile=null;busy=false;
   sync();
 }
@@ -1480,7 +1650,7 @@ function endNew(){
 }
 function closeNew(){
   if(propagateFrom){const dir=propagateFrom.dir;endNew();source=tileFor(dir);fill(source);info.scrollTop=0;scroller.scrollTop=0;track.scrollLeft=0;return}
-  endNew();el.hidden=true;lock(false);plus.focus({preventScroll:true});sync();
+  endNew();el.hidden=true;reset();el.style.backgroundColor="";quickClose=false;lock(false);(plus.getClientRects().length?plus:burger).focus({preventScroll:true});sync();
 }
 plus.onclick=openNew;
 closeBtn.onclick=()=>{if(saving)return;editing()?leaveEdit():requestClose()};
@@ -1497,6 +1667,59 @@ addEventListener("popstate",()=>{
   creating?closeNew():closeDetail();
 });
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!bask.hidden){closeBask();return}if(source||creating){if(!ask.hidden)closeAsk();else closeBtn.onclick()}});
+
+/* ---------- phone: pull the overlay down to close it ---------- */
+// works only when the overlay is scrolled to the top; does what the close button does
+let pull=null,quickClose=false;
+const shadeAt=k=>`rgba(23,23,23,${(.8*(1-Math.min(1,k))).toFixed(3)})`;
+function pullBack(){
+  const y=pull?.y||0;
+  const a=panel.animate([{transform:`translateY(${y}px)`},{transform:"translateY(0)"}],{duration:200,easing:"cubic-bezier(.2,.7,.2,1)"});
+  const b=el.animate([{backgroundColor:el.style.backgroundColor||shadeAt(0)},{backgroundColor:shadeAt(0)}],{duration:200});
+  panel.style.transform="";el.style.backgroundColor="";
+  return Promise.all([a.finished,b.finished]).catch(()=>{});
+}
+panel.addEventListener("touchstart",e=>{
+  pull=null;
+  if(isDesktop()||busy||saving||!ask.hidden||e.touches.length!==1||zoom.s>1)return;
+  if(scroller.scrollTop>0||e.target.closest("textarea,select"))return;
+  const t=e.touches[0];
+  pull={x:t.clientX,y0:t.clientY,y:0,on:null,t:Date.now(),last:t.clientY,lastT:Date.now(),v:0};
+},{passive:true});
+panel.addEventListener("touchmove",e=>{
+  if(!pull)return;
+  if(e.touches.length!==1||pinch){if(pull.on)pullBack();pull=null;return}
+  const t=e.touches[0],dx=t.clientX-pull.x,dy=t.clientY-pull.y0;
+  if(pull.on===null){
+    if(Math.abs(dx)<2&&Math.abs(dy)<2)return;
+    // downwards and more down than sideways: it's ours; otherwise leave it to scrolling and the photo strip
+    if(dy>0&&dy>=Math.abs(dx)&&scroller.scrollTop<=0)pull.on=true;
+    else{pull=null;return}
+  }
+  if(e.cancelable)e.preventDefault();
+  const now=Date.now();pull.v=(t.clientY-pull.last)/Math.max(1,now-pull.lastT);pull.last=t.clientY;pull.lastT=now;
+  pull.y=Math.max(0,dy);
+  panel.style.transform=`translateY(${pull.y}px)`;
+  el.style.backgroundColor=shadeAt(pull.y/(innerHeight*.9));
+},{passive:false});
+async function endPull(){
+  const p=pull;pull=null;
+  if(!p||!p.on)return;
+  const far=p.y>innerHeight*.18||(p.y>40&&p.v>.5);
+  if(!far){pull=p;await pullBack();pull=null;return}
+  // the overlay really goes away: let it slide out of the screen
+  const leaves=!editing()||(creating&&!propagateFrom&&!dirty());
+  if(!leaves){pull=p;await pullBack();pull=null;closeBtn.onclick();return}
+  busy=true;
+  const ms=reducedMotion()?0:220;
+  const a=panel.animate([{transform:`translateY(${p.y}px)`},{transform:`translateY(${innerHeight}px)`}],{duration:ms,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+  const b=el.animate([{backgroundColor:el.style.backgroundColor||shadeAt(0)},{backgroundColor:shadeAt(1)}],{duration:ms,fill:"forwards"});
+  try{await Promise.all([a.finished,b.finished])}catch(e){}
+  busy=false;quickClose=true;
+  requestClose();
+}
+panel.addEventListener("touchend",endPull);
+panel.addEventListener("touchcancel",()=>{if(pull?.on)pullBack();pull=null});
 
 /* ---------- edit several plants at once ---------- */
 const bedit=q(".bedit"),bbar=q(".bbar"),blist=q(".batch-list"),bask=q(".b-confirm");
@@ -1605,16 +1828,23 @@ function updateBar(){
 }
 function enterBatch(){
   if(busy||source||creating||batchMode)return;
-  batchMode=true;document.body.classList.add("batchmode");bedit.setAttribute("aria-pressed","true");bedit.setAttribute("aria-label","Done");
-  blist.hidden=false;closeMenus();closePanel();renderBatch();scrollTo(0,0);
+  batchMode=true;document.body.classList.add("batchmode");bedit.setAttribute("aria-pressed","true");bedit.setAttribute("aria-label","Done");sideBatch.textContent="Done editing";
+  blist.hidden=false;closeMenus();closePanel();placeTools();renderBatch();scrollTo(0,0);
 }
 function exitBatch(){
   if(!batchMode||batchBusy)return;
-  batchMode=false;showArch=false;q(".b-showarch input").checked=false;picked.clear();document.body.classList.remove("batchmode");bedit.setAttribute("aria-pressed","false");bedit.setAttribute("aria-label","Edit several plants");
+  batchMode=false;showArch=false;q(".b-showarch input").checked=false;picked.clear();document.body.classList.remove("batchmode");bedit.setAttribute("aria-pressed","false");bedit.setAttribute("aria-label","Batch edit");sideBatch.textContent="Batch edit";
   blist.hidden=true;blist.replaceChildren();bbar.hidden=true;closeMenus();closePanel();
-  render();scrollTo(0,0);
+  placeTools();render();scrollTo(0,0);
 }
 bedit.onclick=()=>batchMode?exitBatch():enterBatch();
+q(".b-done").onclick=()=>{exitBatch();burger.focus({preventScroll:true})};
+// batch edit: filter and sort move into the row above the list, and back afterwards
+function placeTools(){
+  const t=document.querySelector(".b-tools"),inBatch=document.body.classList.contains("batchmode");
+  if(inBatch&&filter.parentNode!==t){t.prepend(filter,sort);t.append(menu,sortmenu)}
+  else if(!inBatch&&filter.parentNode===t){bar.querySelector(".filters").append(filter,sort);bar.append(menu,sortmenu);fit(filter);fit(sort)}
+}
 bbar.querySelector(".b-clear").onclick=()=>{picked.clear();[...blist.children].forEach(li=>li.setAttribute("aria-checked","false"));updateBar()};
 // run a series of changes, then show the result
 async function batchJob(job,failText){
